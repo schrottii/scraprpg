@@ -22,7 +22,7 @@ Inventory:
 - ~~formation~~
 - monsterbook
 - questscene
-- savemanager
+- ~~savemanager~~
 - status
 - ~~stats~~
 
@@ -39,7 +39,7 @@ For v1.1:
 - WGGJ migration
 - overworld: new GUIs / selection
 - ~~overworld: weather effects re-added~~
-- bars: loss animation on change
+- ~~bars: loss animation on change~~
 
 Sometime:
 - Monster Book: Enemy details

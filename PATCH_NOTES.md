@@ -274,6 +274,10 @@ indev name: v1.0.8
 - Every second line now has a different color
 - Added slight backgrounds behind lines
 
+-> WGGJ: Save Manager:
+- Moved current mode text to the top
+- Moved export and import to the bottom (for consistency, they are modes)
+
 
 
 ### PUBLIC

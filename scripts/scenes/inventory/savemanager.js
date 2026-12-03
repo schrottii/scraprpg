@@ -1,17 +1,15 @@
 function blinkButton(who, condition) {
     addAnimator(function (t) {
-        who.fillTop = t % 600 > 300 ? "red" : colors.buttontop;
-        who.fillBottom = t % 600 > 300 ? "darkred" : colors.buttonbottom;
+        objects[who].image = t % 600 > 300 ? "buttondark" : "button";
 
         if (condition()) {
-            who.fillTop = colors.buttontop;
-            who.fillBottom = colors.buttonbottom;
+            objects[who].image = "button";
             return true;
         }
     });
 }
 
-let toImportTo = -1;
+var toImportTo = -1;
 
 function loadSaveFromFile() {
     if (toImportTo == -1) return false;
@@ -37,7 +35,6 @@ function loadSaveFromFile() {
     hideSelect2();
 }
 
-
 function hideSelect2() {
     let dif = document.querySelector("div.loadiv2");
     dif.style.display = "none";
@@ -46,7 +43,270 @@ function hideSelect2() {
     canvas.style.display = "block";
 }
 
-scenes.savemanager = () => {
+function saveButtonFunction(a) {
+    playSound("buttonClickSound");
+
+    if (mode == "save") {
+        let prevnr = saveNR;
+        saveNR = a;
+        saveGame();
+        saveNR = prevnr;
+    }
+
+    if (mode == "load") {
+        if (localStorage["SRPG" + a] == "null") return false; // don't load if it's empty xd
+
+        let changedSave = saveNR != a;
+        saveNR = a; // loads the save
+        loadGame(a);
+        if (changedSave) game.stats.opened++;
+
+        fadeOut(1000 / 3, true, (id = this.id) => {
+            setScene(scenes.game());
+        });
+    }
+
+    if (mode == "delete") {
+        localStorage["SRPG" + a] = "null";
+        mode = "none";
+    }
+
+    if (mode == "export") {
+        if (localStorage["SRPG" + a] == "null") return false; // don't export if it's empty xd
+
+        let exporter = JSON.parse(localStorage["SRPG" + a]);
+
+        if (confirm("Do you want to export this save with " + getTime(exporter.stats.playTime, 60, 3600, true) + " play time?")) {
+            exporter = JSON.stringify(exporter);
+            exporter = btoa(exporter);
+            exporter = exporter.replace("=", "svmgnaer");
+
+            var temporaryFile = document.createElement('a');
+            temporaryFile.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(exporter));
+            temporaryFile.setAttribute('download', "SRPG" + (a + 1) + ".txt");
+
+            temporaryFile.style.display = 'none';
+            document.body.appendChild(temporaryFile);
+
+            temporaryFile.click();
+
+            document.body.removeChild(temporaryFile);
+        }
+    }
+
+    if (mode == "import") {
+        // done via loadiv2 in index.html and the functions at the top
+        toImportTo = a;
+
+        let dif = document.querySelector("div.loadiv2");
+        dif.style.display = "block";
+
+        let canvas = document.querySelector("canvas");
+        canvas.style.display = "none";
+    }
+}
+
+scenes["savemanager"] = new Scene(
+    () => {
+        // Init
+        // Background
+        createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
+        createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
+
+        createText("top_text", 0.1, 0.065, "Save Manager", 
+            { size: 32, color: "black", align: "center" });
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+        }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
+
+        // top texts
+        createText("top_currentsave", 0.4, 0.065, "", 
+            { size: 32, color: "black", align: "left" });
+        createText("top_currentmode", 0.6, 0.065, "", 
+            { size: 32, color: "black", align: "left" });
+
+        // bottom: mode buttons
+        createButton("modebtn_save", 0.05, 0.86, 0.1, 0.075, "button", () => {
+            mode = "save";
+            blinkButton("modebtn_save", () => mode != "save");
+        }, {
+            aText: { text: "Save", size: 24, offset: [0, 25] },
+            aImage: { image: "save" }
+        });
+
+        createButton("modebtn_load", 0.25, 0.86, 0.1, 0.075, "button", () => {
+            mode = "load";
+            blinkButton("modebtn_load", () => mode != "load");
+        }, {
+            aText: { text: "Load", size: 24, offset: [0, 25] },
+            aImage: { image: "load" }
+        });
+
+        createButton("modebtn_delete", 0.45, 0.86, 0.1, 0.075, "button", () => {
+            mode = "delete";
+            blinkButton("modebtn_delete", () => mode != "delete");
+        }, {
+            aText: { text: "Delete", size: 24, offset: [0, 25] },
+            aImage: { image: "delete" }
+        });
+
+        createButton("modebtn_export", 0.65, 0.86, 0.1, 0.075, "button", () => {
+            mode = "export";
+            blinkButton("modebtn_export", () => mode != "export");
+        }, {
+            aText: { text: "Export", size: 24, offset: [0, 25] },
+            aImage: { image: "delete" }
+        });
+
+        createButton("modebtn_import", 0.85, 0.86, 0.1, 0.075, "button", () => {
+            mode = "import";
+            blinkButton("modebtn_import", () => mode != "import");
+        }, {
+            aText: { text: "Import", size: 24, offset: [0, 25] },
+            aImage: { image: "delete" }
+        });
+
+        createImage("wrench", -10, 0, 0, 0, "wrench");
+        createImage("brick", -10, 0, 0, 0, "brick");
+
+        // Generate our lovely buttons
+        for (let a = 0; a < 3; a++) {
+            createButton("saveButton_" + a, 0.1, 0.125 + (a * 0.25), 0.8, 0.225, "button", (c) => {
+                saveButtonFunction(objects[c].a);
+            }, { 
+                aText: { text: "", size: 40, color: "black" }
+            });
+            objects["saveButton_" + a].a = a;
+
+            createText("saveTexts_" + a + "_saveNR", 0.12, 0.15 + (a * 0.25),
+                "Save " + (a + 1),
+                { size: 40, color: "black", align: "left" });
+
+            createText("saveTexts_" + a + "_chapter", 0.25, 0.15 + (a * 0.25),
+                "Chapter I: The Beginning",
+                { size: 40, color: "black", align: "left" });
+
+            // characters
+            for (let i = 0; i < 2; i++) {
+                createText("saveTexts_" + a + "_char" + i + "name", 0.12 + (0.225 * i), 0.225 + (a * 0.25),
+                    "",
+                    { size: 32, color: "black", align: "left" });
+                createText("saveTexts_" + a + "_char1" + i + "name", 0.12 + (0.225 * i), 0.3 + (a * 0.25),
+                    "",
+                    { size: 32, color: "black", align: "left" });
+
+                createText("saveTexts_" + a + "_char" + i + "lvl", 0.225 + (0.225 * i), 0.225 + (a * 0.25),
+                    "",
+                    { size: 32, color: "black", align: "left" });
+                createText("saveTexts_" + a + "_char1" + i + "lvl", 0.225 + (0.225 * i), 0.3 + (a * 0.25),
+                    "",
+                    { size: 32, color: "black", align: "left" });
+            }
+
+            createText("saveTexts_" + a + "_time", 0.875, 0.15 + (a * 0.25),
+                "24:31:02",
+                { size: 32, color: "black", align: "right" });
+
+            // currencies
+            createSmartText("saveTexts_" + a + "_wrenches", 0.55, 0.225 + (a * 0.25),
+                "0",
+                { size: 32, color: "black", align: "left", images: { "currency": "wrench" } });
+
+            createSmartText("saveTexts_" + a + "_bricks", 0.55, 0.3 + (a * 0.25),
+                "0",
+                { size: 32, color: "black", align: "left", images: { "currency": "brick" } });
+
+            // save image
+            createButton("saveImage_" + a, 0.05, 0.225 + (a * 0.25), 0, 0, "gear", (c) => {
+                if (saveNR == objects[c].a) {
+                    if (game.pfp == 5) { // To avoid changing to a pic that does not exist
+                        game.pfp = 1;
+                    }
+                    else {
+                        game.pfp += 1;
+                    }
+                    saveGame();
+                }
+            }, {
+                sizeOffset: [64, 64]
+            });
+            objects["saveImage_" + a].a = a;
+
+            createGroup("save_" + a, [
+                "saveTexts_" + a + "_saveNR", "saveTexts_" + a + "_chapter",
+                "saveTexts_" + a + "_char0name", "saveTexts_" + a + "_char1name",
+                "saveTexts_" + a + "_char0lvl", "saveTexts_" + a + "_char1lvl",
+                "saveTexts_" + a + "_time",
+                "saveTexts_" + a + "_wrenches", "saveTexts_" + a + "_bricks",
+                "saveImage_" + a
+            ]);
+        }
+
+        // start up
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+        objects["top_currentsave"].text = "Current save: " + ["1", "2", "3", "Auto"][saveNR];
+
+        // Update buttons
+        for (let a = 0; a < 3; a++) {
+            let tempsaveNR = a;
+            if (localStorage.getItem("SRPG" + tempsaveNR) != undefined && localStorage.getItem("SRPG" + tempsaveNR) != "null") { // It exists
+                try {
+                    var thisSave = JSON.parse(localStorage.getItem("SRPG" + tempsaveNR));
+                }
+                catch (e) {
+                    saveGame();
+                    var thisSave = JSON.parse(localStorage.getItem("SRPG" + tempsaveNR));
+                }
+
+                objects["saveButton_" + a + ":text"].text = ""; // NOT Empty
+
+                objects["saveTexts_" + a + "_char0name"].text = getPlayer(1, thisSave).name;
+                objects["saveTexts_" + a + "_char0lvl"].text = "Lvl. " + getPlayer(1, thisSave).level;
+
+                objects["saveTexts_" + a + "_char1name"].text = thisSave.chars.length > 1 ? getPlayer(2, thisSave).name : "";
+                objects["saveTexts_" + a + "_char1lvl"].text = thisSave.chars.length > 1 ? "Lvl. " + getPlayer(2, thisSave).level : "";
+
+                objects["saveTexts_" + a + "_char10name"].text = thisSave.chars.length > 2 ? getPlayer(3, thisSave).name : "";
+                objects["saveTexts_" + a + "_char10lvl"].text = thisSave.chars.length > 2 ? "Lvl. " + getPlayer(3, thisSave).level : "";
+
+                objects["saveTexts_" + a + "_char11name"].text = thisSave.chars.length > 3 ? getPlayer(4, thisSave).name : "";
+                objects["saveTexts_" + a + "_char11lvl"].text = thisSave.chars.length > 3 ? "Lvl. " + getPlayer(4, thisSave).level : "";
+
+                objects["saveTexts_" + a + "_time"].text = thisSave.stats != undefined ? getTime(thisSave.stats.playTime, 60, 3600) : "-";
+
+                objects["saveTexts_" + a + "_wrenches"].text = formatNumber(thisSave.wrenches) + "i{currency}";
+                objects["saveTexts_" + a + "_bricks"].text = formatNumber(thisSave.bricks) + "i{currency}";
+
+                objects["saveImage_" + a].image = "saveimage" + thisSave.pfp;
+
+                groups["save_" + a].set("power", true);
+            }
+            else {
+                // Save does not exist :(
+                objects["saveButton_" + a + ":text"].text = "Empty";
+                groups["save_" + a].set("power", false);
+            }
+        }
+
+        // current mode text
+        objects["top_currentmode"].text = {
+            none: "No mode",
+            0: "No mode",
+            save: "Mode: Save",
+            load: "Mode: Load",
+            delete: "Mode: Delete",
+            export: "Mode: Export",
+            import: "Mode: Import"
+        }[mode];
+    }
+);
+
+scenes.savemanager_OLD = () => {
     let background = [];
     let saveButtons = [];
     let saveTexts = [];
