@@ -27,7 +27,7 @@ Inventory:
 - stats
 
 Misc:
-- credits
+- ~~credits~~
 - ~~settings~~
 
 Notes:

@@ -86,6 +86,8 @@ v1.8:
 - container: fixed snip issue when going to negative X/Y
 - customWGGJPostRender
 - using offset to offset attachment text/image
+
+- Fixed critical issue with Group .sub
 */
 
 
@@ -944,7 +946,7 @@ class WGGJ_Group {
             if (exclude.includes(c)) continue;
             if (condition === true || condition(objects[c]) == true) {
                 if (typeof (state) == "function") objects[c][attribute] -= state(objects[c]);
-                else objects[c][attribute] = -state;
+                else objects[c][attribute] -= state;
             }
         }
     }

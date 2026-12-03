@@ -263,6 +263,12 @@ indev name: v1.0.8
 - Descriptions are now to the right of their Setting, instead of having to click it first
 - Added smooth animations for category buttons
 
+-> WGGJ: Credits:
+- The two hotkeys are now shown at the top (and fade out)
+- Colored people's names (red, green, blue, pink)
+- Added joystick credit for ducdat
+- Added motivator role/credit for tomekbet
+
 
 
 ### PUBLIC

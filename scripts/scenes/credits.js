@@ -1,4 +1,249 @@
-scenes.credits = () => {
+scenes["credits"] = new Scene(
+    () => {
+        // Init
+        createSquare("bg", 0, 0, 1, 1, "black");
+
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene(wggj.canvas.previousScene));
+        }, { aText: { text: "X", size: 48, color: "black" } });
+
+        createGroup("credit_texts", []);
+        groups["credit_texts"].children = []; // to avoid speeding up every restart...
+
+        createText("controls", 0.1, 0.2, "SPACE to go back", { size: 20, color: "white", align: "left" });
+        createText("controls_2", 0.9, 0.2, "→ to go faster", { size: 20, color: "white", align: "right" });
+
+        createAnimation("controls_hide", "controls", (t, d, a) => { t.alpha -= 0.3 * d }, 4, true);
+        createAnimation("controls_hide2", "controls_2", (t, d, a) => { t.alpha -= 0.3 * d }, 4, true);
+
+        // credit texts
+        // START HEADERS
+        createText("header_1", 0.5, 0.4, "ScrapRPG: Credits", { size: 52, color: "white" });
+        createText("header_2", 0.5, 0.8, "ScrapRPG team / Toast Tech Team", { size: 48, color: "white" });
+        createText("phase_1", 0.5, 0.85, "Phase 1: 2021 - 2023", { size: 36, color: "white" });
+        groups["credit_texts"].addChild("header_1");
+        groups["credit_texts"].addChild("header_2");
+        groups["credit_texts"].addChild("phase_1");
+
+        // left: Barduzzi
+        createText("userheader_barduzzi", 0.2, 1, "Barduzzi", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_barduzzi", 0.19, 1.05,
+            "Roles |\nMap Maker\nIdea Planner\nGraphic Designer\n\nStory Writer",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_barduzzi", 0.21, 1.05,
+            "| Contributions\nHelp with early maps\nLots of ideas\nEarly tiles, enemies, buttons,\n3D animations, concepts\nRough ideas",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_barduzzi");
+        groups["credit_texts"].addChild("userleft_barduzzi");
+        groups["credit_texts"].addChild("userright_barduzzi");
+
+        // right: Decastar
+        createText("userheader_decastar", 0.8, 1, "Decastar", { size: 32, color: "rgb(255, 100, 100)" });
+        createSmartText("userleft_decastar", 0.79, 1.05,
+            "Contributions |\nMany early core concepts and visions\nthe things that shaped ScrapRPG\nSome designs, sprites, characters\nConcepts and 20+ pages of story\n6 tracks: Battle Theme, Boss Battle\nTitle Ost, Town",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_decastar", 0.81, 1.05,
+            "| Roles\nIdea Planner\n\nGraphic Designer\nStory Writer\nLead Composer",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_decastar");
+        groups["credit_texts"].addChild("userleft_decastar");
+        groups["credit_texts"].addChild("userright_decastar");
+
+        // left: Citrine
+        createText("userheader_citrine", 0.2, 1.5, "Citrine", { size: 32, color: "rgb(255, 100, 100)" });
+        createSmartText("userleft_citrine", 0.19, 1.55,
+            "Roles |\nGraphic Designer\nIdea Planner\nComposer",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_citrine", 0.21, 1.55,
+            "| Contributions\nEarly tiles and more\nFeedback on ideas\n-",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_citrine");
+        groups["credit_texts"].addChild("userleft_citrine");
+        groups["credit_texts"].addChild("userright_citrine");
+
+        // right: Zedoreku
+        createText("userheader_zed", 0.8, 1.5, "Zedoreku", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_zed", 0.79, 1.55,
+            "Contributions |\nHouse door and window",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_zed", 0.81, 1.55,
+            "| Roles\nGraphic Designer",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_zed");
+        groups["credit_texts"].addChild("userleft_zed");
+        groups["credit_texts"].addChild("userright_zed");
+
+        // left: TheKingofTrash
+        createText("userheader_TheKingofTrash", 0.2, 2, "TheKingofTrash", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_TheKingofTrash", 0.19, 2.05,
+            "Roles |\nGraphic Designer\nIdea Planner",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_TheKingofTrash", 0.21, 2.05,
+            "| Contributions\nAll status effects, elements & some enemies\nHelp with RPG elements",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_TheKingofTrash");
+        groups["credit_texts"].addChild("userleft_TheKingofTrash");
+        groups["credit_texts"].addChild("userright_TheKingofTrash");
+
+        // right: elmenda452
+        createText("userheader_elmenda452", 0.8, 2, "elmenda452", { size: 32, color: "rgb(100, 100, 255)" });
+        createSmartText("userleft_elmenda452", 0.79, 2.05,
+            "Contributions |\neveryone's favorite",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_elmenda452", 0.81, 2.05,
+            "| Roles\nMotivator",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_elmenda452");
+        groups["credit_texts"].addChild("userleft_elmenda452");
+        groups["credit_texts"].addChild("userright_elmenda452");
+
+        // left: KGod
+        createText("userheader_KGod", 0.2, 2.5, "KGod", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_KGod", 0.19, 2.55,
+            "Roles |\nGame Tester",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_KGod", 0.21, 2.55,
+            "| Contributions\nVery early testing and feedback",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_KGod");
+        groups["credit_texts"].addChild("userleft_KGod");
+        groups["credit_texts"].addChild("userright_KGod");
+
+        // right: DaGame
+        createText("userheader_DaGame", 0.8, 2.5, "DaGame", { size: 32, color: "rgb(100, 100, 255)" });
+        createSmartText("userleft_DaGame", 0.79, 2.55,
+            "Contributions |\nDid not test\nToo inactive",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_DaGame", 0.81, 2.55,
+            "| Roles\nGame Tester\nMotivator",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_DaGame");
+        groups["credit_texts"].addChild("userleft_DaGame");
+        groups["credit_texts"].addChild("userright_DaGame");
+
+        // left: ducdat0507
+        createText("userheader_ducdat0507", 0.2, 3, "ducdat0507", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_ducdat0507", 0.19, 3.05,
+            "Roles |\nProgrammer",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_ducdat0507", 0.21, 3.05,
+            "| Contributions\ncore (new system up to v1.1)\nAsset loading\nJoystick",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_ducdat0507");
+        groups["credit_texts"].addChild("userleft_ducdat0507");
+        groups["credit_texts"].addChild("userright_ducdat0507");
+
+        // right: ziemniakbiznesu
+        createText("userheader_ziem", 0.8, 3, "ziemniakbiznesu", { size: 32, color: "rgb(255, 100, 100)" });
+        createSmartText("userleft_ziem", 0.79, 3.05,
+            "Contributions |\nNothing that was kept",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_ziem", 0.81, 3.05,
+            "| Roles\nProgrammer",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_ziem");
+        groups["credit_texts"].addChild("userleft_ziem");
+        groups["credit_texts"].addChild("userright_ziem");
+
+        // Schrottii
+        createText("userheader_schrottii", 0.5, 3.5, "Schrottii", { size: 32, color: "rgb(255, 100, 232)" });
+        createSmartText("userleft_schrottii", 0.49, 3.55,
+            "Roles |\nLead Idea Planner\nLead Game Tester\nMain Developer\n\n\n",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_schrottii", 0.51, 3.55,
+            "| Contributions\nMany ideas and turning them into reality\nTesting while deving\n95% - 99% of phase 1's code\nincluding most scenes, overworld, fights\nand since phase 1.5 the internal map maker (fully)\n+ particle system, save system & more",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_schrottii");
+        groups["credit_texts"].addChild("userleft_schrottii");
+        groups["credit_texts"].addChild("userright_schrottii");
+
+
+
+        // Phase 2 - 3
+        createText("header_3", 0.5, 4, "Solo/indie development", { size: 48, color: "white" });
+        createText("phase_2", 0.5, 4.05, "Phases 2, 3, post-release: 2024 - Now", { size: 36, color: "white" });
+        groups["credit_texts"].addChild("header_3");
+        groups["credit_texts"].addChild("phase_2");
+
+        // Schrottii
+        createText("userheader_schrottii2", 0.5, 4.3, "Schrottii", { size: 32, color: "rgb(255, 100, 232)" });
+        createSmartText("userleft_schrottii2", 0.49, 4.35,
+            "Roles |\nMain Developer\n\n\n\nMap Maker\nAdding Content\n\nComposer",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_schrottii2", 0.51, 4.35,
+            "| Contributions\nPlenty of minor improvements, polishing and qol\n(procrastinating from maps by doing other stuff instead)\ncredits scene, monster book, quest system\nv1.1 framework transition\nMost maps\n>100 items, >100 magic spells\nenemies, dialogues, tiles, etc."
+            + "13 tracks:\nCrewdiss, Desperate Forest, Introer\nLex Alfred, Piasee, Subzero Ooga\nUgliest Tree Alive, Warmonger Walls, theme05",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_schrottii2");
+        groups["credit_texts"].addChild("userleft_schrottii2");
+        groups["credit_texts"].addChild("userright_schrottii2");
+
+        // left: Meowy
+        createText("userheader_Meowy", 0.2, 5, "Meowy", { size: 32, color: "rgb(255, 100, 100)" });
+        createSmartText("userleft_Meowy", 0.19, 5.05,
+            "Roles |\Map Maker",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_Meowy", 0.21, 5.05,
+            "| Contributions\nMythical Plains map",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_Meowy");
+        groups["credit_texts"].addChild("userleft_Meowy");
+        groups["credit_texts"].addChild("userright_Meowy");
+
+        // right: tomekbet
+        createText("userheader_tomekbet", 0.8, 5, "tomekbet", { size: 32, color: "rgb(100, 255, 100)" });
+        createSmartText("userleft_tomekbet", 0.79, 5.05,
+            "Contributions |\n2 Maps\nv1.1 Motivation & feedback",
+            { size: 24, color: "white", align: "right" });
+        createSmartText("userright_tomekbet", 0.81, 5.05,
+            "| Roles\nMap Maker\nMotivator",
+            { size: 24, color: "white", align: "left" });
+        groups["credit_texts"].addChild("userheader_tomekbet");
+        groups["credit_texts"].addChild("userleft_tomekbet");
+        groups["credit_texts"].addChild("userright_tomekbet");
+
+
+
+        // final bits
+        createText("final_1", 0.5, 5.35,
+            "I tried to give everyone proper credits, let me know if something is missing",
+            { size: 32, color: "white" });
+        createText("final_2", 0.5, 5.4,
+            "After >500 hours of my time, it is finally there... I am free...",
+            { size: 32, color: "white" });
+        createText("final_3", 0.5, 5.5,
+            "ScrapRPG",
+            { size: 64, color: "yellow" });
+        groups["credit_texts"].addChild("final_1");
+        groups["credit_texts"].addChild("final_2");
+        groups["credit_texts"].addChild("final_3");
+
+
+
+
+        // start up
+        playMusic("bgm/credits");
+
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+        groups["credit_texts"].sub("y", 0.03 * tick); // movement speed
+
+        if (currentKeys[" "]) {
+            groups["credit_texts"].add("y", 0.3 * tick); // x (-9)
+
+        }
+        if (currentKeys["arrowright"]) {
+            groups["credit_texts"].sub("y", 0.6 * tick); // x21
+        }
+
+        if (objects[groups["credit_texts"].children[groups["credit_texts"].children.length - 1]].y < 0) objects["top_leave_btn"].onClick();
+    }
+);
+
+scenes.credits_OLD = () => {
     let BG = controls.rect({
         anchor: [0, 0], sizeAnchor: [1, 1],
         fill: "rgb(0, 0, 0)"
