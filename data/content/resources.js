@@ -393,6 +393,13 @@ images = {
     "items/boots": "items/equipment/boots.png",
     "items/heavy_log": "items/equipment/heavy_log.png",
 
+    "items/blank_head": "items/equipment/blank_head.png",
+    "items/blank_body": "items/equipment/blank_body.png",
+    "items/blank_lhand": "items/equipment/blank_shield.png",
+    "items/blank_rhand": "items/equipment/blank_sword.png",
+    "items/blank_acc1": "items/equipment/blank_acc.png",
+    "items/blank_acc2": "items/equipment/blank_acc.png",
+
     "items/brickyleaf": "items/brickyleaf.png",
     "items/potion": "items/potion.png",
     "items/potion_medium": "items/potion_medium.png",

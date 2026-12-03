@@ -1,4 +1,345 @@
-scenes.equipment = () => {
+var characterSelected = "bleu";
+var selectedItem = "";
+var selectedPiece = "";
+
+function equipItem(item) {
+    let type = item().piece;
+    let hadEquipped = game.characters[characterSelected].equipment[type];
+
+    if (item.name == game.characters[characterSelected].equipment[type]) { // Equipped
+        // already has equipped, so unequip
+        game.characters[characterSelected].equipment[type] = "none";
+        selectedItem = "";
+        groups["equipArea"].set("power", false);
+
+        addItem(hadEquipped, 1);
+        showItems();
+    }
+    else {
+        // equip
+        if (type != "none" && game.inventory[item.name] > 0) {
+            game.characters[characterSelected].equipment[type] = item.name;
+
+            if (hadEquipped != "none" && hadEquipped != undefined) addItem(hadEquipped, 1);
+            removeItem(item.name, 1, true);
+            showItems();
+        }
+    }
+
+    showItems();
+    updateImmunities();
+}
+
+function unequipItem(type) {
+    if (game.characters[characterSelected].equipment[type] != "none") {
+        let equipped = game.characters[characterSelected].equipment[type];
+        addItem(equipped, 1);
+        game.characters[characterSelected].equipment[type] = "none";
+
+        showItems();
+        updateCharacterPreview();
+    }
+}
+
+function updateImmunities() {
+    // old code maybe it can be improved
+    let immunes = [];
+    for (let i in game.characters[characterSelected].equipment) {
+        if (game.characters[characterSelected].equipment[i] != "none") {
+            if (items[game.characters[characterSelected].equipment[i]]().stats.immune != undefined) {
+                for (let e in items[game.characters[characterSelected].equipment[i]]().stats.immune) {
+                    immunes.push(items[game.characters[characterSelected].equipment[i]]().stats.immune[e]);
+                }
+            }
+        }
+    }
+
+    let ren = "";
+    for (let r = 1; r < 7; r++) {
+        if (immunes[r - 1] != undefined) ren += immunes[r - 1] + "\n";
+        else ren += "...";
+    }
+    objects["stats_immunities"].text = ren;
+}
+
+function updateCharacterPreview() {
+    let equips = ["body", "head", "lhand", "rhand", "acc1", "acc2"];
+    objects["charpreview_char"].image = characterSelected;
+
+    for (let x = 1; x <= 6; x++) {
+        if (game.characters[characterSelected].equipment[equips[x - 1]] != "none") {
+            let src = "items/" + items[game.characters[characterSelected].equipment[equips[x - 1]]]().source;
+            objects["charpreview_" + equips[x - 1]].power = true;
+            objects["charpreview_" + equips[x - 1]].image = src;
+
+            objects["equiptype_" + equips[x - 1]].alpha = 1;
+            objects["equiptype_" + equips[x - 1]].image = src;
+            killAnimation("blinktype_" + equips[x - 1]);
+        }
+        else {
+            objects["charpreview_" + equips[x - 1]].power = false;
+
+            objects["equiptype_" + equips[x - 1]].alpha = 0.5;
+            objects["equiptype_" + equips[x - 1]].image = "items/blank_" + equips[x - 1];
+
+            if (selectedPiece == equips[x - 1]) {
+                killAnimation("blinktype_" + equips[x - 1]);
+            }
+            else {
+                createAnimation("blinktype_" + equips[x - 1], "equiptype_" + equips[x - 1], (t, d, a) => {
+                    if (Math.floor(a.dur) % 2 == 0) t.alpha -= 0.3 * d;
+                    else t.alpha += 0.3 * d;
+                }, 600, false);
+            }
+        }
+    }
+}
+
+function showItems() {
+    let filteredItems = [];
+    for (let i in Object.keys(game.inventory)){
+        if (items[Object.keys(game.inventory)[i]]().type != "armor") continue;
+        if (selectedPiece != "" && items[Object.keys(game.inventory)[i]]().piece != selectedPiece) continue;
+        filteredItems.push(Object.keys(game.inventory)[i]);
+    }
+
+    let itemOffset = 0; //itemPage * 18
+    let inventory = filteredItems;
+    let btns = objects["itemButtons"].children;
+
+    for (let i = 0; i < btns.length; i++) {
+        objects[btns[i]].power = false; // hide by default
+
+        // we dont have that many items
+        if (inventory[i + itemOffset] == undefined) {
+            objects[btns[i] + ":text"].text = "---";
+            //itemsButtons[i].fill = "white";
+            continue;
+        }
+
+        // anti crash + attach existing item to btn
+        if (game.inventory[items[inventory[i + itemOffset]].name] == undefined) game.inventory[items[inventory[i + itemOffset]].name] = 0;
+        objects[btns[i]].item = items[inventory[i + itemOffset]];
+
+        // text (>1 or ==1)
+        if (game.inventory[items[inventory[i + itemOffset]].name] != 1) {
+            objects[btns[i] + ":text"].text = items[inventory[i + itemOffset]]().name + " x" + game.inventory[items[inventory[i + itemOffset]].name];
+        }
+        else objects[btns[i] + ":text"].text = items[inventory[i + itemOffset]]().name;
+
+        if (inventory[i + itemOffset] == game.characters[characterSelected].equipment[items[inventory[i + itemOffset]]().piece]) {
+            // Equipped
+            //itemsButtons[i].fillTop = "lime";
+            //itemsButtons[i].fillBottom = "green";
+            objects[btns[i]].image = "buttondark";
+        }
+        else if (items[inventory[i + itemOffset]]().piece != "none") {
+            // Can be equipped
+            /*
+            itemsButtons[i].fillTop = colors.buttontop;
+            itemsButtons[i].fillBottom = colors.buttonbottom;
+            itemsButtons[i].pressedTop = colors.buttontoppressed;
+            itemsButtons[i].pressedBottom = colors.buttonbottompressed;
+            */
+            objects[btns[i]].image = "button";
+        }
+        else {
+            // Not equippable, HIDEEE!!!
+            continue;
+        }
+
+        objects[btns[i] + ":image"].image = "items/" + items[inventory[i + itemOffset]]().source;
+        objects[btns[i]].power = true;
+    }
+
+    updateCharacterPreview();
+}
+
+
+
+scenes["equipment"] = new Scene(
+    () => {
+// Init
+        // Background
+        createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
+        createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
+
+        createText("top_text", 0.1, 0.065, "Equipment",
+            { size: 32, color: "black", align: "center" });
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+        }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
+
+        // extra lines
+        createSquare("line1", 0.6, 0.1, 0.39, 0.9, colors.buttontoppressed);
+        createSquare("line2", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor); // hori
+        createSquare("line3", 0.6, 0.1, 0.005, 0.6, colors.bottomcolor); // vert for items
+        //createSquare("line4", 0.55, 0.7, 0.005, 0.3, colors.bottomcolor); // vert in middle
+        createSquare("line5", 0.01, 0.7, 0.98, 0.01, colors.bottomcolor); // hori 2
+
+        // Character preview
+        // character, body, head, left hand, right hand
+        createImage("charpreview_char", 0.3, 0.5, 0, 0, "bleu", {
+            snip: [0, 0, 32, 32], sizeOffset: [256, 256], offset: [-128, -128]
+        });
+        createImage("charpreview_body", 0.3, 0.5, 0, 0, "items/body_chemical", {
+            snip: [0, 0, 32, 32], sizeOffset: [256, 256], offset: [-128, -128]
+        });
+        createImage("charpreview_head", 0.3, 0.5, 0, 0, "items/head_chemical", {
+            snip: [0, 0, 32, 32], sizeOffset: [256, 256], offset: [-128, -128]
+        });
+        createImage("charpreview_lhand", 0.3, 0.5, 0, 0, "items/shield_chemical", {
+            snip: [0, 0, 32, 32], sizeOffset: [128, 128], offset: [-160, 0]
+        });
+        createImage("charpreview_rhand", 0.3, 0.5, 0, 0, "items/sword_chemical", {
+            snip: [0, 0, 32, 32], sizeOffset: [128, 128], offset: [16, 0]
+        });
+        // accs
+        createImage("charpreview_acc1", 0.3, 0.5, 0, 0, "items/crystal_strength", {
+            snip: [0, 0, 32, 32], sizeOffset: [128, 128], offset: [-160, -256]
+        });
+        createImage("charpreview_acc2", 0.3, 0.5, 0, 0, "items/crystal_strength", {
+            snip: [0, 0, 32, 32], sizeOffset: [128, 128], offset: [32, -256]
+        });
+
+        // change character buttons
+        createButton("charselect_previous", 0.15, 0.15, 0.05, 0.05, "button", () => {
+            playSound("buttonClickSound");
+            let i = game.chars.indexOf(characterSelected);
+            if (game.chars[i - 1] != undefined) characterSelected = game.chars[i - 1];
+            else characterSelected = game.chars[game.chars.length - 1];
+
+            showItems();
+            updateImmunities();
+            updateCharacterPreview();
+        }, { aText: { textBaseline: "alphabetic", text: "<", color: "black", size: 20 }});
+
+        createButton("charselect_next", 0.4, 0.15, 0.05, 0.05, "button", () => {
+            playSound("buttonClickSound");
+            let i = game.chars.indexOf(characterSelected);
+            if (game.chars[i + 1] != undefined) characterSelected = game.chars[i + 1];
+            else characterSelected = "bleu";
+
+            showItems();
+            updateImmunities();
+            updateCharacterPreview();
+        }, { aText: { textBaseline: "alphabetic", text: ">", color: "black", size: 20 }});
+
+        createText("charselect_current", 0.3, 0.2, "", { textBaseline: "bottom", align: "center", size: 32, color: "black" });
+
+        // NEW: type buttons
+        let equips = ["head", "lhand", "acc1", "body", "rhand", "acc2"];
+        let i;
+        for (let x = 0; x < 2; x++) {
+            for (let y = 0; y < 3; y++) {
+                i = (x * 3) + y;
+                createButton("equiptype_" + equips[i], 0.15 + (0.25 * x), 0.25 + (0.16 * y), 0.08, 0.08, "gear", (c) => {
+                    selectedPiece = objects[c].piece; // my favorite anime; Objects C Piece
+                    showItems();
+                }, { quadratic: true });
+                objects["equiptype_" + equips[i]].piece = equips[i];
+            }
+        }
+
+        // final stats, immunities
+        createText("stats_overview_header", 0.02, 0.725, "Final Stat Overview:", { align: "left", size: 20, color: "black" });
+        createSmartText("stats_stats", 0.02, 0.755, "", { align: "left", size: 20, color: "black" });
+        // ["STR", "DEF", "AGI", "EVA", "CRT", "LUK"][i] + " - "
+
+        createText("stats_immunities_header", 0.22, 0.725, "Immune to:", { align: "left", size: 20, color: "black" });
+        createSmartText("stats_immunities", 0.22, 0.755, "-", { align: "left", size: 20, color: "black" });
+
+        // item buttons
+        createContainer("itemButtons", 0.58, 0.1, 0.42, 0.9, { YScroll: true, YScrollMod: 2, YLimit: [0.0001, 0] }, []);
+        let howManyItems = Object.keys(items).length / 2;
+        for (let j = 0; j < howManyItems; j++) {
+            for (let i = 0; i < 2; i++) {
+                createButton("item" + i + "." + j, 0.6 + (0.2 * i), 0.1 + (0.1 * j), 0.19, 0.1, "button", (c) => {
+                    groups["equipArea"].set("power", false);
+
+                    // consent feature: click again or click button to equip
+                    if (objects[c].item != undefined) {
+                        if (objects[c].item.name == game.characters[characterSelected].equipment[objects[c].item().piece]) {
+                            // already equipped, instant unequip
+                            unequipItem(objects[c].item().piece);
+                        }
+                        else if (selectedItem == "" || selectedItem.name != objects[c].item.name) {
+                            selectedItem = objects[c].item;
+                            objects["selitem_image"].image = objects[c + ":image"].image;
+                            let ren = selectedItem().name + (selectedItem().element != undefined ? " (" + selectedItem().element + ")" : "") + ": ";
+                            ren += "\n" + (selectedItem().desc != undefined ? selectedItem().desc : "");
+                            for (let x = 0; x < 9; x++) {
+                                if (selectedItem().stats != undefined && Object.keys(selectedItem().stats)[x - 2] != undefined) {
+                                    ren += "\n" + selectedItem().stats[Object.keys(selectedItem().stats)[x - 2]] + " " + (Object.keys(selectedItem().stats)[x - 2]).toUpperCase();
+                                }
+                            }
+                            objects["selitem_text"].text = ren;
+
+                            groups["equipArea"].set("power", true);
+                        }
+                        else {
+                            equipItem(objects[c].item);
+                        }
+                    }
+                }, {
+                    aText: { text: "", size: 24, align: "center", color: "black", maxW: 0.15, textBaseline: "bottom", offset: [16, 0] },
+                    aImage: { image: "gear", /*sizeOffset: [32, 32],*/ offset: [-0.05 * wggj.canvas.w + 16, 0], quadratic: true }
+                });
+
+                objects["itemButtons"].addChild("item" + i + "." + j);
+            }
+        }
+
+        // selected item preview
+        createSmartText("selitem_text", 0.4, 0.74, "", { align: "left", size: 20, color: "black" });
+        createImage("selitem_image", 0.35, 0.85, 0, 0, "gear", { sizeOffset: [128, 128], offset: [-64, -64] });
+        createButton("selitem_equipbtn", 0.45, 0.875, 0.1, 0.1, "button", (c) => {
+            if (selectedItem != "") equipItem(selectedItem);
+
+            if (objects[c + ":text"].text == "Equip") objects[c + ":text"].text = "Unequip";
+            else if (objects[c + ":text"].text == "Unequip") objects[c + ":text"].text = "Equip";
+        }, {
+            aText: { text: "Equip", size: 24, color: "black", textBaseline: "bottom" }
+        });
+        createGroup("equipArea", ["selitem_text", "selitem_image", "selitem_equipbtn"]);
+        groups["equipArea"].set("power", false);
+
+        // start
+        //showItems();
+        updateImmunities();
+        updateCharacterPreview();
+        showItems();
+
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+        objects["stats_overview_header"].text = game.characters[characterSelected].name + " Final Stat Overview:";
+        let ren = "";
+        for (let i = 0; i < 6; i++) {
+            let part = ["STR", "DEF", "AGI", "EVA", "CRT", "LUK"][i];
+            let partb = ["strength", "def", "agi", "eva", "crt", "luk"][i];
+            let itemBonus = 0;
+
+            for (EQ in game.characters[characterSelected].equipment) {
+                if (game.characters[characterSelected].equipment[EQ] != "none") if (items[game.characters[characterSelected].equipment[EQ]]().stats[partb] != undefined) itemBonus += items[game.characters[characterSelected].equipment[EQ]]().stats[partb];
+            }
+
+            let inc = (getStat(characterSelected, partb) - itemBonus).toString();
+            ren += part + " - "
+            + inc + " ".repeat(4 - inc.length)
+            + "+  " + itemBonus + " ".repeat(4 - itemBonus.length)
+            + "  -> " + getStat(characterSelected, partb) + "\n";
+        }
+        objects["stats_stats"].text = ren;
+
+        objects["charselect_current"].text = game.characters[characterSelected].name;;
+    }
+);
+
+scenes.equipment_OLD = () => {
     var background = [];
     var itemsButtons = [];
     var itemsImages = [];

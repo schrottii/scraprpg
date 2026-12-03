@@ -17,7 +17,7 @@ Map Maker:
 
 Inventory:
 - ~~inventory~~
-- equipment
+- ~~equipment~~
 - itemscene, magicscene
 - ~~formation~~
 - monsterbook

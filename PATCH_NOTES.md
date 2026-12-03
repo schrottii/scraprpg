@@ -278,6 +278,15 @@ indev name: v1.0.8
 - Moved current mode text to the top
 - Moved export and import to the bottom (for consistency, they are modes)
 
+-> WGGJ: Equipment:
+- Added 6 equipment type buttons around the player
+- Click one to filter for that equipment type
+- They have a blinking animation when empty
+- List only has 2 rows now (down from 3) but is longer and scrollable
+- Moved stat overview and immunities to the left
+- Combined "Total [stat] changed" into the stat overview
+- Removed the piece texts ("Head: none" etc.)
+
 
 
 ### PUBLIC
