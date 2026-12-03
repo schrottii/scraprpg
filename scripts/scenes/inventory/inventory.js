@@ -97,7 +97,7 @@ scenes["inventory"] = new Scene(
         createButton("open_stats", 0.31, 0.905, 0.15, 0.085, "button", () => {
             playSound("buttonClickSound");
             fadeOut(1000 / 3, true, () => {
-                setScene(scenes.stats());
+                loadScene("stats");
             });
         }, { aText: { text: "Stats", size: 32, textBaseline: "bottom" } });
 

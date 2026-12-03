@@ -24,7 +24,7 @@ Inventory:
 - questscene
 - savemanager
 - status
-- stats
+- ~~stats~~
 
 Misc:
 - ~~credits~~

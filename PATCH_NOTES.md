@@ -269,6 +269,11 @@ indev name: v1.0.8
 - Added joystick credit for ducdat
 - Added motivator role/credit for tomekbet
 
+-> WGGJ: Stats:
+- Moved the two columns further apart
+- Every second line now has a different color
+- Added slight backgrounds behind lines
+
 
 
 ### PUBLIC

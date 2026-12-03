@@ -1,4 +1,48 @@
-scenes.stats = () => {
+const STATS_TEXTS = ["Play time", "Wrenches", "Bricks", "Tiles walked", "Times teleported", "Total fights", "Fights fled", "Fights lost", "Fights won", "Saves", "Auto saves", "Game opened", "Inventory opened", "NPCs talked to", "Items used", "Items dropped", "Items bought", "Items sold"];
+
+scenes["stats"] = new Scene(
+    () => {
+        // Init
+        // Background
+        createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
+        createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
+
+        createText("top_text", 0.1, 0.065, "Stats", 
+            { size: 32, color: "black", align: "center" });
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+        }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
+
+        // stats lines
+        let ss = 0;
+        for (let s in game.stats) {
+            createSquare("statbg_" + ss, (ss > 15 ? 0.45 : 0.05) - 0.01, 0.175 + ((ss * 0.05) % 0.8) - 0.02, 0.3, 0.04, "#c5954d");
+
+            createText("statline_" + ss, ss > 15 ? 0.45 : 0.05, 0.175 + ((ss * 0.05) % 0.8),
+                STATS_TEXTS[ss] + ": ",
+                { align: "left", size: 24, color: ["black", "darkslategray"][ss % 2] });
+            objects["statline_" + ss].index = ss;
+
+            createText("statvalue_" + ss, ss > 15 ? 0.65 : 0.25, 0.175 + ((ss * 0.05) % 0.8),
+                (ss == 0 ? getTime(game.stats[s]) : game.stats[s]),
+                { align: "left", size: 24, color: ["black", "darkslategray"][ss % 2] });
+            //objects["statline_" + ss].text = STATS_TEXTS[ss] + ": " + (ss == 0 ? getTime(game.stats[s]) : game.stats[s]),
+
+            ss++;
+        }
+
+        // start up
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+
+    }
+);
+
+scenes.stats_OLD = () => {
     let background = [];
     let stats = [];
 
