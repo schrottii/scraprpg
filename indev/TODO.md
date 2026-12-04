@@ -18,12 +18,13 @@ Map Maker:
 Inventory:
 - ~~inventory~~
 - ~~equipment~~
-- itemscene, magicscene
+- ~~itemscene~~
+- magicscene
 - ~~formation~~
 - monsterbook
 - ~~questscene~~
 - ~~savemanager~~
-- status
+- ~~status~~
 - ~~stats~~
 
 Misc:

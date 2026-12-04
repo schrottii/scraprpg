@@ -297,6 +297,12 @@ indev name: v1.0.8
 -> WGGJ: Status:
 - No changes so far
 
+-> WGGJ: Items:
+- Redesigned item list (similar to equipment), 3 rows
+- Replaced pages with scrolling
+- Selected item info is now on the left, with proper space
+- Removed mode selection, as there is now space to have them as buttons
+
 
 
 ### PUBLIC

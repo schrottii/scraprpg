@@ -98,8 +98,10 @@ function updateCharacterPreview() {
 function showItems() {
     let filteredItems = [];
     for (let i in Object.keys(game.inventory)){
-        if (items[Object.keys(game.inventory)[i]]().type != "armor") continue;
-        if (selectedPiece != "" && items[Object.keys(game.inventory)[i]]().piece != selectedPiece) continue;
+        if (wggj.canvas.currentScene == "equipment" && items[Object.keys(game.inventory)[i]]().type != "armor") continue;
+        if (wggj.canvas.currentScene == "equipment" &&selectedPiece != "" && items[Object.keys(game.inventory)[i]]().piece != selectedPiece) continue;
+        if (wggj.canvas.currentScene == "itemscene" && items[Object.keys(game.inventory)[i]]().type == "armor") continue;
+        if (wggj.canvas.currentScene == "itemscene" && items[Object.keys(game.inventory)[i]]().story != storyonly) continue;
         filteredItems.push(Object.keys(game.inventory)[i]);
     }
 
@@ -120,6 +122,7 @@ function showItems() {
         // anti crash + attach existing item to btn
         if (game.inventory[items[inventory[i + itemOffset]].name] == undefined) game.inventory[items[inventory[i + itemOffset]].name] = 0;
         objects[btns[i]].item = items[inventory[i + itemOffset]];
+        objects[btns[i]].itemID = inventory[i + itemOffset];
 
         // text (>1 or ==1)
         if (game.inventory[items[inventory[i + itemOffset]].name] != 1) {
@@ -145,14 +148,14 @@ function showItems() {
         }
         else {
             // Not equippable, HIDEEE!!!
-            continue;
+            if (wggj.canvas.currentScene == "equipment") continue;
         }
 
         objects[btns[i] + ":image"].image = "items/" + items[inventory[i + itemOffset]]().source;
         objects[btns[i]].power = true;
     }
 
-    updateCharacterPreview();
+    if (wggj.canvas.currentScene == "equipment") updateCharacterPreview();
 }
 
 

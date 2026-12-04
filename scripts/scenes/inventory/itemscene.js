@@ -1,4 +1,136 @@
-scenes.itemscene = () => {
+var storyonly = false;
+var selectedItem;
+var selectedItemID;
+
+scenes["itemscene"] = new Scene(
+    () => {
+        // Init
+        var selectedItem = "";
+
+        // Background
+        createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
+        createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
+
+        createText("top_text", 0.1, 0.065, "Items",
+            { size: 32, color: "black", align: "center" });
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+        }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
+        createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
+
+        // extra lines
+        createSquare("line1", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor); // hori
+        createSquare("line2", 0.2, 0.01, 0.005, 0.1, colors.bottomcolor);
+        createSquare("line3", 0.4, 0.01, 0.005, 0.1, colors.bottomcolor);
+        createSquare("line4", 0.6, 0.01, 0.005, 0.1, colors.bottomcolor);
+
+        // top buttons
+        //createClickable("topbtn_mode", 0.25, 0.01, 0.15, 0.1, () => {});
+        createClickable("topbtn_storyonly", 0.4, 0.01, 0.2, 0.1, (c) => {
+            playSound("buttonClickSound");
+            if (storyonly == false) {
+                storyonly = true;
+                objects[c + "_txt"].text = "Story Items";
+            }
+            else if (storyonly == true) {
+                storyonly = false;
+                objects[c + "_txt"].text = "Normal Items";
+            }
+            showItems();
+        });
+        createText("topbtn_storyonly_txt", 0.5, 0.05, "Normal Items", { size: 32, color: "black", align: "center" });
+
+        createClickable("topbtn_changechar", 0.6, 0.01, 0.2, 0.1, (c) => {
+            playSound("buttonClickSound");
+            let i = game.chars.indexOf(characterSelected);
+
+            if (game.chars[i + 1] != undefined) characterSelected = game.chars[i + 1];
+            else characterSelected = game.chars[0];
+
+            objects[c + "_txt"].text = game.characters[characterSelected].name;
+        });
+        createText("topbtn_changechar_txt", 0.7, 0.05, "Bleu", { size: 32, color: "black", align: "center" });
+
+        // copied from equipment scene
+        // item buttons
+        createContainer("itemButtons", 0.38, 0.11, 0.62, 0.89, { YScroll: true, YScrollMod: 2, YLimit: [0.0001, 0], YScrollStep: 0.1 * wggj.canvas.h }, []);
+
+        let howManyItems = Object.keys(items).length / 3;
+        for (let j = 0; j < howManyItems; j++) {
+            for (let i = 0; i < 3; i++) {
+                createButton("item" + i + "." + j, 0.4 + (0.2 * i), 0.11 + (0.1 * j), 0.19, 0.1, "button", (c) => {
+                    console.log(objects[c].item);
+                    if (objects[c].item) {
+                        let item = objects[c].item();
+                        objects["selitem_name"].text = item.name;
+                        objects["selitem_desc"].text = item.desc;
+                        selectedItem = objects[c].item;
+                        selectedItemID = objects[c].itemID;
+                    }
+                }, {
+                    aText: { text: "", size: 24, align: "center", color: "black", maxW: 0.15, textBaseline: "bottom", offset: [16, 0] },
+                    aImage: { image: "gear", /*sizeOffset: [32, 32],*/ offset: [-0.05 * wggj.canvas.w + 16, 0], quadratic: true }
+                });
+
+                objects["itemButtons"].addChild("item" + i + "." + j);
+            }
+        }
+
+        objects["top_text"].text = "Items (" + Object.keys(game.inventory).length + "/" + (Object.keys(items).length - 1) + ")";
+
+        // selected item
+        createText("selitem_name", 0.05, 0.3, "", { align: "left", size: 32, color: "black" });
+        createText("selitem_desc", 0.05, 0.4, "", { align: "left", size: 24, color: "black", maxW: 0.28 });
+
+        createButton("selitem_use", 0.15, 0.6, 0.1, 0.1, "button", () => {
+            if (selectedItem() != undefined) {
+                if (selectedItem().story != true && selectedItem().type != "armor" && selectedItem().battleonly != true) {
+                    if (game.inventory[selectedItemID] > 0) {
+                        // use item
+                        selectedItem({ player: game.characters[characterSelected] }).effect();
+
+                        game.stats.itemsUsed++;
+                        questProgress("useItem", selectedItemID);
+                        removeItem(selectedItemID, 1);
+                        showItems();
+                    }
+                }
+            }
+        }, { aText: { text: "Use", size: 24, color: "black" } });
+
+        createButton("selitem_drop", 0.15, 0.725, 0.1, 0.1, "button", () => {
+            if (map.items == undefined) map.items = [];
+            map.items.push([game.position[0], game.position[1], selectedItemID, 1, true]);
+            game.stats.itemsDropped++;
+            removeItem(selectedItemID, 1);
+            showItems();
+        }, { aText: { text: "Drop", size: 24, color: "black" } });
+
+        createButton("selitem_dropall", 0.15, 0.85, 0.1, 0.1, "button", () => {
+            if (map.items == undefined) map.items = [];
+            map.items.push([game.position[0], game.position[1], selectedItemID, game.inventory[selectedItemID], true]);
+            game.stats.itemsDropped += game.inventory[name];
+            removeItem(selectedItemID, 9999);
+            showItems();
+        }, { aText: { text: "Drop All", size: 24, color: "black" } });
+
+
+
+        // strat up
+        showItems();
+
+        removeNotification("item");
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+
+    }
+);
+
+scenes.itemscene_OLD = () => {
     var background = [];
     var itemsText = [];
     var itemsImages = [];
