@@ -1,3 +1,12 @@
+function createButtonHover(c) {
+    objects[c].onHover = (c) => {
+        objects[c].image = "buttondark";
+    }
+    objects[c].onHoverEnd = (c) => {
+        objects[c].image = "button";
+    }
+}
+
 scenes["inventory"] = new Scene(
     () => {
         // Init
@@ -23,6 +32,7 @@ scenes["inventory"] = new Scene(
                 aText: { textBaseline: "bottom", size: 32, text: ["Quests", "Items", "Magic", "Equipment", "Formation", "Monster Book", "Save Manager", "Settings", "Exit Menu"][i] }
             });
             objects["sidebutton" + i].id = i;
+            createButtonHover("sidebutton" + i);
 
             createImage("sidebuttonpic" + i, 0.7, 0.004 + (0.085 / 2) + (i * 0.1), 0, 0,
                 ["items/scroll", "items/potion", "fire", "inventory", "grid", "monsterbook", "save", "gear", "flee"][i]
@@ -100,6 +110,7 @@ scenes["inventory"] = new Scene(
                 loadScene("stats");
             });
         }, { aText: { text: "Stats", size: 32, textBaseline: "bottom" } });
+        createButtonHover("open_stats");
 
         fadeIn(1000 / 3, true);
     },

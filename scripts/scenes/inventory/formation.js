@@ -16,6 +16,7 @@ scenes["formation"] = new Scene(
             playSound("buttonClickSound");
             fadeOut(1000 / 3, true, () => loadScene("inventory"));
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // right side - macro manager

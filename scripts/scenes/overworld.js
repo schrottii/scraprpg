@@ -159,42 +159,54 @@ function createDialogueObjects() {
     groups["dialogue_cutscene"].set("falpha", (c) => c.config.falpha);
 }
 
+function createWalkPad() {
+    createButton("walkPadUp", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("up"),
+        {
+            offset: [0, -walkPadSize * 3], sizeOffset: [walkPadSize, walkPadSize],
+            snip: [0, 0, 32, 32],
+            onUp: () => useWalkPad("up"),
+            onHover: () => { },
+            onHoverEnd: () => useWalkPad("up")
+        });
+    createButton("walkPadRight", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("right"),
+        {
+            offset: [walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
+            snip: [0, 32, 32, 32],
+            onUp: () => useWalkPad("right"),
+            onHover: () => { },
+            onHoverEnd: () => useWalkPad("right")
+        });
+    createButton("walkPadDown", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("down"),
+        {
+            offset: [0, -walkPadSize * 1], sizeOffset: [walkPadSize, walkPadSize],
+            snip: [0, 64, 32, 32],
+            onUp: () => useWalkPad("down"),
+            onHover: () => { },
+            onHoverEnd: () => useWalkPad("down")
+        });
+    createButton("walkPadLeft", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("left"),
+        {
+            offset: [-walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
+            snip: [0, 96, 32, 32],
+            onUp: () => useWalkPad("left"),
+            onHover: () => { },
+            onHoverEnd: () => useWalkPad("left")
+        });
+    createButton("walkPadMiddle", 0.1, 0.9, 0, 0, "mapbuttons", () => { },
+        {
+            offset: [0, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
+            snip: [64, 0, 32, 32],
+            onUp: () => reviveWalkPad()
+        });
+}
+
 scenes["overworld"] = new Scene(
     () => {
         // objects
         //createSquare("BG", 0, 0, 1, 1, "#000000");
 
         // Walkpad
-        createButton("walkPadUp", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("up"),
-            {
-                offset: [0, -walkPadSize * 3], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 0, 32, 32],
-                onUp: () => useWalkPad("up")
-            });
-        createButton("walkPadRight", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("right"),
-            {
-                offset: [walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 32, 32, 32],
-                onUp: () => useWalkPad("right")
-            });
-        createButton("walkPadDown", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("down"),
-            {
-                offset: [0, -walkPadSize * 1], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 64, 32, 32],
-                onUp: () => useWalkPad("down")
-            });
-        createButton("walkPadLeft", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("left"),
-            {
-                offset: [-walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 96, 32, 32],
-                onUp: () => useWalkPad("left")
-            });
-        createButton("walkPadMiddle", 0.1, 0.9, 0, 0, "mapbuttons", () => { },
-            {
-                offset: [0, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [64, 0, 32, 32],
-                onUp: () => reviveWalkPad()
-            });
+        createWalkPad();
 
 
 

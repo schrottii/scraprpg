@@ -7,6 +7,9 @@ images = {
     button: "gui/button.png",
     buttondark: "gui/buttondark.png",
 
+    export: "gui/export.png",
+    import: "gui/import.png",
+
     // Misc. or unsorted
     wrench: "currencies/wrench.png",
     brick: "currencies/brick.png",

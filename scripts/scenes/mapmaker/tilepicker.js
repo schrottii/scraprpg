@@ -169,6 +169,7 @@ scenes["tilepicker"] = new Scene(
                 loadScene("mapmaker");
             }
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // the separator

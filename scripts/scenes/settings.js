@@ -40,6 +40,8 @@ function settingsCreatePlusMinus(category, name, uText = () => { return ""; }, d
         aText: { textBaseline: "alphabetic", text: "+", size: 32, color: "green" }
     });
 
+    objects["SETDESC_" + category + "_" + name].x += 0.05;
+
     groups["settings_" + category].addChild("SETTINGS_" + category + "_" + name + "_minus");
     groups["settings_" + category].addChild("SETTINGS_" + category + "_" + name + "_plus");
 }
@@ -104,6 +106,7 @@ scenes["settings"] = new Scene(
         createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
             settingsLeave();
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // the separator
@@ -116,16 +119,31 @@ scenes["settings"] = new Scene(
             playSound("buttonClickSound");
             settingsLeave();
         }, { aText: { textBaseline: "alphabetic", text: "Back", size: 24, color: "black" } });
+        createButtonHover("specialbtn_back");
 
         createButton("specialbtn_credits", 0.175, 0.9, 0.1, 0.075, "button", () => {
             playSound("buttonClickSound");
             fadeOut(750, true, () => loadScene("credits"));
         }, { aText: { textBaseline: "alphabetic", text: "Credits", size: 24, color: "black" } });
+        createButtonHover("specialbtn_credits");
 
         createButton("specialbtn_savechanges", 0.85, 0.9, 0.1, 0.075, "button", () => {
             playSound("buttonClickSound");
             saveSettings();
+
+            createAnimation("savesettings", "specialbtn_savechanges", (t, d, a) => {
+                t.w += t.w * d;
+                t.h += t.h * d;
+                t.x = 0.85 - (t.w - 0.1) / 2;
+                t.y = 0.9 - (t.h - 0.075) / 2;
+                t.alpha -= 0.5 * d;
+            }, 2, false);
+            createAnimation("savesettings2", "specialbtn_savechanges:text", (t, d, a) => {
+                t.alpha -= 0.8 * d;
+                t.size += 6 * d;
+            }, 2, false);
         }, { aText: { textBaseline: "alphabetic", text: "Save Changes", size: 24, color: "black" } });
+        createButtonHover("specialbtn_savechanges");
 
 
 
@@ -328,9 +346,11 @@ scenes["settings"] = new Scene(
             showMenuSettings("mapmaker");
             objects["categorybtn_mapmaker"].w = 0.28;
             objects["categorybtn_mapmaker"].x = 0.015;
+            objects["categorybtn_mapmaker"].power = true;
         }
         else {
             fadeIn(1000 / 3, true);
+            objects["categorybtn_mapmaker"].power = false;
         }
     },
     (tick) => {

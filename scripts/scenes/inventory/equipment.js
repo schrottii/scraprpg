@@ -57,7 +57,7 @@ function updateImmunities() {
     let ren = "";
     for (let r = 1; r < 7; r++) {
         if (immunes[r - 1] != undefined) ren += immunes[r - 1] + "\n";
-        else ren += "...";
+        else ren += "...\n";
     }
     objects["stats_immunities"].text = ren;
 }
@@ -170,6 +170,7 @@ scenes["equipment"] = new Scene(
             playSound("buttonClickSound");
             fadeOut(1000 / 3, true, () => loadScene("inventory"));
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // extra lines
@@ -215,6 +216,7 @@ scenes["equipment"] = new Scene(
             updateImmunities();
             updateCharacterPreview();
         }, { aText: { textBaseline: "alphabetic", text: "<", color: "black", size: 20 }});
+        createButtonHover("charselect_previous");
 
         createButton("charselect_next", 0.4, 0.15, 0.05, 0.05, "button", () => {
             playSound("buttonClickSound");
@@ -226,6 +228,7 @@ scenes["equipment"] = new Scene(
             updateImmunities();
             updateCharacterPreview();
         }, { aText: { textBaseline: "alphabetic", text: ">", color: "black", size: 20 }});
+        createButtonHover("charselect_next");
 
         createText("charselect_current", 0.3, 0.2, "", { textBaseline: "bottom", align: "center", size: 32, color: "black" });
 

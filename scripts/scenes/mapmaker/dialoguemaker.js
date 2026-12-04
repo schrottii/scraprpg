@@ -111,6 +111,7 @@ scenes["dialoguemaker"] = new Scene(
             playSound("buttonClickSound");
             loadScene("mapmaker");
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // top buttons
@@ -118,9 +119,11 @@ scenes["dialoguemaker"] = new Scene(
         createButton("top_btn_new", 0.2, 0.05, 0.07, 0.05, "button", () => {
             dialoguemaker_newDialogue();
         }, { aText: { textBaseline: "alphabetic", text: "New ID", size: 24, color: "black" } });
+        createButtonHover("top_btn_new");
         createButton("top_btn_erase", 0.285, 0.05, 0.07, 0.05, "button", () => {
             if (confirm("Do you really want to delete this dialogue?!")) dialoguemaker_clearDialogue();
         }, { aText: { textBaseline: "alphabetic", text: "Erase", size: 24, color: "black" } });
+        createButtonHover("top_btn_erase");
 
         createText("top_load_header", 0.4 + 0.15 / 2, 0.033, "Load Dia.", { align: "center", color: colors.buttonbottompressed, size: 24 });
         createButton("top_btn_load", 0.4, 0.05, 0.07, 0.05, "button", () => {
@@ -141,6 +144,7 @@ scenes["dialoguemaker"] = new Scene(
                 renderMakerInfo("dialogues");
             }
         }, { aText: { textBaseline: "alphabetic", text: "Load", size: 24, color: "black" } });
+        createButtonHover("top_btn_load");
         createButton("top_btn_paste", 0.485, 0.05, 0.07, 0.05, "button", () => {
             let loaderLoad = prompt("Paste here:");
             if (loaderLoad === "" || loaderLoad === null) return;
@@ -156,6 +160,7 @@ scenes["dialoguemaker"] = new Scene(
                 alert("An error occured!\n" + e);
             }
         }, { aText: { textBaseline: "alphabetic", text: "Paste", size: 24, color: "black" } });
+        createButtonHover("top_btn_paste");
         // 0.4, 0.01, 0.15, 0.09
 
         createText("top_save_header", 0.6 + 0.15 / 2, 0.033, "Save Dia.", { align: "center", color: colors.buttonbottompressed, size: 24 });
@@ -164,6 +169,7 @@ scenes["dialoguemaker"] = new Scene(
             let result = dialoguemaker_createDialogue("map");
             if (result !== false) alert("Dialogue added/updated to the map's own dialogues!");
         }, { aText: { textBaseline: "alphabetic", text: "This Map", size: 24, color: "black" } });
+        createButtonHover("top_btn_save");
         createButton("top_btn_copy", 0.685, 0.05, 0.07, 0.05, "button", () => {
             // save the created tile
             let result = dialoguemaker_createDialogue("copy");
@@ -172,6 +178,7 @@ scenes["dialoguemaker"] = new Scene(
         }, { aText: { textBaseline: "alphabetic", text: "Copy", size: 24, color: "black" } });
 
         createText("loadedTileID", 0.32, 0.18, "", { size: 32, color: "black", align: "left" });
+        createButtonHover("top_btn_copy");
 
 
 

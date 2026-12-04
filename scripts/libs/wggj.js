@@ -88,6 +88,8 @@ v1.8:
 - using offset to offset attachment text/image
 
 - Fixed critical issue with Group .sub
+- square, image: onHoverEnd, onDragEnd
+- mouseevents.onHover, mouseevents.onDrag
 */
 
 
@@ -190,6 +192,12 @@ var animations = {
 // groups
 var groups = {
 
+}
+
+// active mouse events
+var mouseevents = {
+    onDrag: [],
+    onHover: []
 }
 
 
@@ -321,13 +329,20 @@ function wggjEventsOnPointerMove(e) {
                 else continue;
             }
 
-            if (wggj.mouse.down && objects[c].onDrag != undefined) objects[c].onDrag(c, e);
+            if (wggj.mouse.down && objects[c].onDrag != undefined) {
+                objects[c].onDrag(c, e);
+                if (!mouseevents.onDrag.includes(c)) mouseevents.onDrag.push(c);
+            }
             if (objects[c] == undefined) break;
 
             if (objects[c].onMouseMove != undefined) objects[c].onMouseMove(c, e);
             if (objects[c] == undefined) break;
 
             if (objects[c].clickthrough != undefined && objects[c].clickthrough === false) break;
+        }
+        else if (mouseevents.onDrag.includes(c)) {
+            mouseevents.onDrag.splice(mouseevents.onDrag.indexOf(c), 1);
+            if (objects[c].onDragEnd != undefined) objects[c].onDragEnd(c, e);
         }
     }
 }
@@ -350,10 +365,17 @@ function wggjEventsOnLoop(e) {
             if (wggj.mouse.down && objects[c].onHold != undefined) objects[c].onHold(c, e);
             if (objects[c] == undefined) break;
 
-            if (objects[c].onHover != undefined) objects[c].onHover(c, e);
+            if (objects[c].onHover != undefined) {
+                objects[c].onHover(c, e);
+                if (!mouseevents.onHover.includes(c)) mouseevents.onHover.push(c);
+            }
             if (objects[c] == undefined) break;
 
             if (objects[c].clickthrough != undefined && objects[c].clickthrough === false) break;
+        }
+        else if (mouseevents.onHover.includes(c)) {
+            mouseevents.onHover.splice(mouseevents.onHover.indexOf(c), 1);
+            if (objects[c].onHoverEnd != undefined) objects[c].onHoverEnd(c, e);
         }
     }
 }
@@ -507,6 +529,9 @@ class WGGJ_Square extends WGGJ_Base {
         this.onHover = isValid(config.onHover) ? config.onHover : undefined;
         this.onUp = isValid(config.onUp) ? config.onUp : undefined;
 
+        this.onDragEnd = isValid(config.onDragEnd) ? config.onDragEnd : undefined;
+        this.onHoverEnd = isValid(config.onHoverEnd) ? config.onHoverEnd : undefined;
+
         this.aText = isValid(config.aText) ? config.aText : undefined;
         this.aImage = isValid(config.aImage) ? config.aImage : undefined;
 
@@ -612,6 +637,9 @@ class WGGJ_Image extends WGGJ_Base {
         this.onMouseMove = isValid(config.onMouseMove) ? config.onMouseMove : undefined;
         this.onHover = isValid(config.onHover) ? config.onHover : undefined;
         this.onUp = isValid(config.onUp) ? config.onUp : undefined;
+
+        this.onDragEnd = isValid(config.onDragEnd) ? config.onDragEnd : undefined;
+        this.onHoverEnd = isValid(config.onHoverEnd) ? config.onHoverEnd : undefined;
 
         this.aText = isValid(config.aText) ? config.aText : undefined;
         this.aImage = isValid(config.aImage) ? config.aImage : undefined;

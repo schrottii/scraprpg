@@ -119,6 +119,7 @@ scenes["savemanager"] = new Scene(
             playSound("buttonClickSound");
             fadeOut(1000 / 3, true, () => loadScene("inventory"));
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // top texts
@@ -135,6 +136,7 @@ scenes["savemanager"] = new Scene(
             aText: { text: "Save", size: 24, offset: [0, 25] },
             aImage: { image: "save" }
         });
+        createButtonHover("modebtn_save");
 
         createButton("modebtn_load", 0.25, 0.86, 0.1, 0.075, "button", () => {
             mode = "load";
@@ -143,6 +145,7 @@ scenes["savemanager"] = new Scene(
             aText: { text: "Load", size: 24, offset: [0, 25] },
             aImage: { image: "load" }
         });
+        createButtonHover("modebtn_load");
 
         createButton("modebtn_delete", 0.45, 0.86, 0.1, 0.075, "button", () => {
             mode = "delete";
@@ -151,32 +154,35 @@ scenes["savemanager"] = new Scene(
             aText: { text: "Delete", size: 24, offset: [0, 25] },
             aImage: { image: "delete" }
         });
+        createButtonHover("modebtn_delete");
 
         createButton("modebtn_export", 0.65, 0.86, 0.1, 0.075, "button", () => {
             mode = "export";
             blinkButton("modebtn_export", () => mode != "export");
         }, {
             aText: { text: "Export", size: 24, offset: [0, 25] },
-            aImage: { image: "delete" }
+            aImage: { image: "export" }
         });
+        createButtonHover("modebtn_export");
 
         createButton("modebtn_import", 0.85, 0.86, 0.1, 0.075, "button", () => {
             mode = "import";
             blinkButton("modebtn_import", () => mode != "import");
         }, {
             aText: { text: "Import", size: 24, offset: [0, 25] },
-            aImage: { image: "delete" }
+            aImage: { image: "import" }
         });
+        createButtonHover("modebtn_import");
 
-        createImage("wrench", -10, 0, 0, 0, "wrench");
-        createImage("brick", -10, 0, 0, 0, "brick");
+        createImage("wrench", -10, 0, 0, 0, "wrench", { offset: [0, 16]});
+        createImage("brick", -10, 0, 0, 0, "brick", { offset: [0, 16]});
 
         // Generate our lovely buttons
         for (let a = 0; a < 3; a++) {
             createButton("saveButton_" + a, 0.1, 0.125 + (a * 0.25), 0.8, 0.225, "button", (c) => {
                 saveButtonFunction(objects[c].a);
             }, { 
-                aText: { text: "", size: 40, color: "black" }
+                aText: { textBaseline: "bottom", text: "", size: 40, color: "black" }
             });
             objects["saveButton_" + a].a = a;
 
@@ -205,7 +211,7 @@ scenes["savemanager"] = new Scene(
                     { size: 32, color: "black", align: "left" });
             }
 
-            createText("saveTexts_" + a + "_time", 0.875, 0.15 + (a * 0.25),
+            createText("saveTexts_" + a + "_time", 0.8777, 0.16 + (a * 0.25),
                 "24:31:02",
                 { size: 32, color: "black", align: "right" });
 
@@ -219,7 +225,7 @@ scenes["savemanager"] = new Scene(
                 { size: 32, color: "black", align: "left", images: { "currency": "brick" } });
 
             // save image
-            createButton("saveImage_" + a, 0.05, 0.225 + (a * 0.25), 0, 0, "gear", (c) => {
+            createButton("saveImage_" + a, 0.06, 0.225 + (a * 0.25), 0, 0, "gear", (c) => {
                 if (saveNR == objects[c].a) {
                     if (game.pfp == 5) { // To avoid changing to a pic that does not exist
                         game.pfp = 1;
@@ -230,9 +236,13 @@ scenes["savemanager"] = new Scene(
                     saveGame();
                 }
             }, {
-                sizeOffset: [64, 64]
+                sizeOffset: [128, 128], offset: [-64, -64]
             });
             objects["saveImage_" + a].a = a;
+
+            createImage("saveSel_" + a, 0.06, 0.225 + (a * 0.25), 0, 0, "selected", {
+                sizeOffset: [128, 128], offset: [-64, -64], power: false
+            });
 
             createGroup("save_" + a, [
                 "saveTexts_" + a + "_saveNR", "saveTexts_" + a + "_chapter",
@@ -279,10 +289,11 @@ scenes["savemanager"] = new Scene(
 
                 objects["saveTexts_" + a + "_time"].text = thisSave.stats != undefined ? getTime(thisSave.stats.playTime, 60, 3600) : "-";
 
-                objects["saveTexts_" + a + "_wrenches"].text = formatNumber(thisSave.wrenches) + "i{currency}";
-                objects["saveTexts_" + a + "_bricks"].text = formatNumber(thisSave.bricks) + "i{currency}";
+                objects["saveTexts_" + a + "_wrenches"].text = formatNumber(thisSave.wrenches) + "  i{currency}";
+                objects["saveTexts_" + a + "_bricks"].text = formatNumber(thisSave.bricks) + "  i{currency}";
 
                 objects["saveImage_" + a].image = "saveimage" + thisSave.pfp;
+                objects["saveSel_" + a].power = saveNR == a ? true : false;
 
                 groups["save_" + a].set("power", true);
             }

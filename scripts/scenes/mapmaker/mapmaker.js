@@ -1508,36 +1508,7 @@ scenes["mapmaker"] = new Scene(
         });
 
         // walk pad
-        createButton("walkPadUp", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("up"),
-            {
-                offset: [0, -walkPadSize * 3], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 0, 32, 32],
-                onUp: () => useWalkPad("up")
-            });
-        createButton("walkPadRight", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("right"),
-            {
-                offset: [walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 32, 32, 32],
-                onUp: () => useWalkPad("right")
-            });
-        createButton("walkPadDown", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("down"),
-            {
-                offset: [0, -walkPadSize * 1], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 64, 32, 32],
-                onUp: () => useWalkPad("down")
-            });
-        createButton("walkPadLeft", 0.1, 0.9, 0, 0, "mapbuttons", () => downWalkPad("left"),
-            {
-                offset: [-walkPadSize, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [0, 96, 32, 32],
-                onUp: () => useWalkPad("left")
-            });
-        createButton("walkPadMiddle", 0.1, 0.9, 0, 0, "mapbuttons", () => { console.log(calcMapSize("x") + ", " + calcMapSize("y") + ", " + calcMapSize("tiles")); },
-            {
-                offset: [0, -walkPadSize * 2], sizeOffset: [walkPadSize, walkPadSize],
-                snip: [64, 0, 32, 32],
-                onUp: () => reviveWalkPad()
-            });
+        createWalkPad();
 
         createGroup("walkPad", ["walkPadUp", "walkPadRight", "walkPadDown", "walkPadLeft", "walkPadMiddle"]);
 
@@ -1559,10 +1530,12 @@ scenes["mapmaker"] = new Scene(
         createButton("btn_openSettings", 0, 0.795, 0.05, 0.0475, "button", (c) => {
             loadScene("settings");
         }, { aText: { text: "Settings", size: 20, textBaseline: "bottom" } });
+        createButtonHover("btn_openSettings");
 
         createButton("btn_togglemapinfo", 0, 0.8475, 0.05, 0.0475, "button", (c) => {
             loadScene("mapinfo");
         }, { aText: { text: "MAP", size: 20, textBaseline: "bottom" } });
+        createButtonHover("btn_togglemapinfo");
 
         createButton("btn_togglemakerinfo", 0, 0.9, 0.05, 0.0475, "button", (c) => {
             if (objects[c + ":text"].text == "info") {
@@ -1577,15 +1550,18 @@ scenes["mapmaker"] = new Scene(
             }
             mapmaker.updateTiles = true;
         }, { aText: { text: "info", size: 20, textBaseline: "bottom" } });
+        createButtonHover("btn_togglemakerinfo");
 
         createButton("btn_leavemapmaker", 0, 0.9525, 0.05, 0.0475, "button", (c) => {
             if (confirm("Do you really want to leave Map Maker?")) loadScene("pretitle");
         }, { aText: { text: "EXIT", size: 20, textBaseline: "bottom" } });
+        createButtonHover("btn_leavemapmaker");
 
         createImage("currentTilePreview", 0, 0.64, 0, 0, "tiles/sand1", {
             sizeOffset: [64, 64], offset: [256 + 96, 48],
             glow: 5, glowColor: "yellow"
-        })
+        });
+        //createButtonHover("currentTilePreview"); lol laugh at this
 
         // ROW 1: maker buttons
         createButton("btn_tilemaker", 0, 0.025, 0, 0, "tilemaker", () => { loadScene("tilemaker"); }, {
