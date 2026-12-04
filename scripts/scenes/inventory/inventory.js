@@ -54,9 +54,10 @@ scenes["inventory"] = new Scene(
                 createText("char_emptyslot" + cnr, 0.16 + (0.3 * i), 0.15 + (0.3 * j), "No Party Member", {
                     size: 32, color: "black", alpha: 0
                 });
-                createButton("char_bgbutton" + cnr, 0.01 + (0.3 * i), 0.01 + (0.3 * j), 0.3, 0.3, "button", () => {
-                    if (objects["char_emptyslot" + this.cnr].alpha == 0) {
-                        fadeOut(1000 / 3, true, () => setScene(scenes.status(objects["char_pic" + this.cnr].source)));
+                createButton("char_bgbutton" + cnr, 0.01 + (0.3 * i), 0.01 + (0.3 * j), 0.3, 0.3, "button", (c) => {
+                    if (objects["char_emptyslot" + objects[c].cnr].alpha == 0) {
+                        characterSelected = game.chars[objects[c].cnr];
+                        fadeOut(1000 / 3, true, () => loadScene("status"));
                     }
                 }, { alpha: 0 });
                 objects["char_bgbutton" + cnr].cnr = cnr;

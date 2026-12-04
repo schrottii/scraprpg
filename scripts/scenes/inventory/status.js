@@ -1,4 +1,117 @@
-scenes.status = (characterSelected = "Bleu") => {
+var characterSelected = "bleu";
+
+scenes["status"] = new Scene(
+    () => {
+        // Init
+        createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
+        createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
+
+        createText("top_text", 0.1, 0.065, "Character Status",
+            { size: 32, color: "black", align: "center" });
+        createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
+            playSound("buttonClickSound");
+            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+        }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
+        createButtonHover("top_leave_btn");
+        createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
+
+        let characterSelectedName = game.characters[characterSelected].name;
+        let charNR = game.chars.indexOf(characterSelected) + 1;
+
+        objects["bg"].characterSelected = characterSelected;
+        objects["bg"].characterSelectedName = characterSelectedName;
+        objects["bg"].charNR = charNR;
+
+        // Name stuff
+        createText("charname", 0.05, 0.2, characterSelectedName, { align: "left", size: 48, color: "black" });
+        createText("charlevel", 0.05, 0.2, "Level " + game.characters[characterSelected].level + " Fighter", { align: "left", size: 24, color: "black", offset: [0, 48] });
+
+        createImage("charimg", 0.3, 0.2, 0, 0, "Portraits_" + characterSelectedName, {
+            sizeOffset: [256, 256], snip: getEmotion("neutral")
+        });
+
+        for (let j = 0; j < 2; j++) {
+            createSmartText("charStats" + j, 0.05 + (0.1 * j), 0.3, "STR - 0", { align: "left", size: 24, color: "black" });
+        }
+
+        // Bars
+        // all the bars - now global :)
+        createBarHP("bar_hp", 0.05, 0.495, 0.4, 0.025);
+        createBarMANA("bar_mana", 0.05, 0.535, 0.4, 0.025);
+        createBarEXP("bar_exp", 0.05, 0.575, 0.4, 0.025);
+
+        // Buttons
+        createButton("btn_useItem", 0.05, 0.625, 0.4, 0.1, "button", () => {
+            globalSelectedCharacter = characterSelected;
+            setScene(scenes.itemscene());
+        }, { aText: { textBaseline: "bottom", text: "Use Item", size: 32, color: "black" } });
+
+        createButton("btn_viewMagic", 0.05, 0.75, 0.4, 0.1, "button", () => {
+            globalSelectedCharacter = characterSelected;
+            setScene(scenes.magicscene());
+        }, { aText: { textBaseline: "bottom",text: "View Magic", size: 32, color: "black" } });
+
+        // Equipment
+        createText("equipment_header", 0.5, 0.46, "Equipment:", { align: "left", size: 32, color: "black" });
+        createSmartText("equipment_equipped", 0.5, 0.5, "", { align: "left", size: 20, color: "black" });
+
+         // Element
+        createText("element_header", 0.5, 0.8, "Element:", { align: "left", size: 32, color: "black" });
+        createText("element_value", 0.5, 0.84, getStat(characterSelected, "element").charAt(0).toUpperCase() + getStat(characterSelected, "element").slice(1), { align: "left", size: 20, color: "black" });
+
+        createImage("element_image", 0.5, 0.875, 0, 0, getStat(characterSelected, "element"), { sizeOffset: [64, 64] });
+
+        // Immunity
+        createText("immune_header", 0.8, 0.46, "Immune to:", { align: "left", size: 32, color: "black" });
+        createSmartText("stats_immunities", 0.8, 0.5, "", { align: "left", size: 20, color: "black" });
+        updateImmunities(2);
+
+        // characterStats
+        let part = ["STR", "DEF", "AGI", "EVA", "INT", "WIS", "LUK", "ACC"];
+        let partb = ["strength", "def", "agi", "eva", "int", "wis", "luk", "acc"];
+        let ren = "";
+        for (let i in part) {
+             ren += part[i] + " - " + getStat(characterSelected, partb[i]) + "\n";
+             if (i == (part.length / 2) - 1) {
+                // half way done, finish left side, start right
+                objects["charStats0"].text = ren;
+                ren = "";
+             }
+        }
+        objects["charStats1"].text = ren;
+
+        // Equipment
+        let pieces = ["head", "body", "lhand", "rhand", "acc1", "acc2"];
+        let piecesb = ["Head", "Body", "L. Hand", "R. Hand", "Acc. 1", "Acc. 2"]
+        ren = "";
+        for (let i in pieces) {
+            if (game.characters[characterSelected].equipment[pieces[i]] != "none") ren += piecesb[i] + ": " + items[game.characters[characterSelected].equipment[pieces[i]]]().name;
+            else ren += piecesb[i] + ": None";
+            ren += "\n\n";
+        }
+        objects["equipment_equipped"].text = ren;
+
+        // start
+        fadeIn(1000 / 3, true);
+    },
+    (tick) => {
+        // Loop
+        let charNR = objects["bg"].charNR;
+        updateBar("bar_hp",
+            getPlayer(charNR).HP / getStat(getPlayer(charNR).name, "maxHP"),
+            getPlayer(charNR).HP + "/" + getStat(getPlayer(charNR).name, "maxHP"), true);
+        updateBar("bar_mana",
+            getPlayer(charNR).EP / getStat(getPlayer(charNR).name, "maxEP"),
+            getPlayer(charNR).EP + "/" + getStat(getPlayer(charNR).name, "maxEP"), true);
+        updateBar("bar_exp",
+            getPlayer(charNR).EXP / calcEXP(getPlayer(charNR).name),
+            getPlayer(charNR).EXP + "/" + calcEXP(getPlayer(charNR).name), true);
+    }
+);
+
+
+
+scenes.status_OLD = (characterSelected = "Bleu") => {
     var background = [];
     var characterName = [];
     var characterStats = [];

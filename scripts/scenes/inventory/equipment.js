@@ -41,7 +41,7 @@ function unequipItem(type) {
     }
 }
 
-function updateImmunities() {
+function updateImmunities(spacing = 1) {
     // old code maybe it can be improved
     let immunes = [];
     for (let i in game.characters[characterSelected].equipment) {
@@ -56,8 +56,8 @@ function updateImmunities() {
 
     let ren = "";
     for (let r = 1; r < 7; r++) {
-        if (immunes[r - 1] != undefined) ren += immunes[r - 1] + "\n";
-        else ren += "...\n";
+        if (immunes[r - 1] != undefined) ren += immunes[r - 1] + "\n".repeat(spacing);
+        else ren += "..." + "\n".repeat(spacing);
     }
     objects["stats_immunities"].text = ren;
 }

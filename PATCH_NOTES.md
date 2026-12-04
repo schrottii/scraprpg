@@ -292,6 +292,10 @@ indev name: v1.0.8
 - Changed design of Quests
 - Descriptions can now have multiple lines
 - Completed Quests are no longer hidden, but instead moved to the bottom
+- Replaced pages with scrolling
+
+-> WGGJ: Status:
+- No changes so far
 
 
 
