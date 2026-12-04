@@ -90,6 +90,7 @@ v1.8:
 - Fixed critical issue with Group .sub
 - square, image: onHoverEnd, onDragEnd
 - mouseevents.onHover, mouseevents.onDrag
+- container XScrollStep, YScrollStep
 */
 
 
@@ -541,13 +542,13 @@ class WGGJ_Square extends WGGJ_Base {
     currentX() {
         return ~~(wggj.canvas.w * this.x + 0.5)
             + this.offset[0]
-            + (this.parent != undefined ? objects[this.parent].scrolledX : 0);
+            + (this.parent != undefined ? Math.floor(objects[this.parent].scrolledX / objects[this.parent].XScrollStep) * objects[this.parent].XScrollStep : 0);
     }
 
     currentY() {
         return ~~(wggj.canvas.h * this.y + 0.5)
             + this.offset[1]
-            + (this.parent != undefined ? objects[this.parent].scrolledY : 0);
+            + (this.parent != undefined ? Math.ceil(objects[this.parent].scrolledY / objects[this.parent].YScrollStep) * objects[this.parent].YScrollStep : 0);
     }
 
     currentW() {
@@ -651,13 +652,13 @@ class WGGJ_Image extends WGGJ_Base {
         let Pquadratic = this.quadratic ? wggj.canvas.w : wggj.canvas.w;
         let Pquadratic2 = this.quadratic ? wggj.canvas.h : wggj.canvas.w;
         let Pcentered = this.centered ? (Pquadratic2 * this.w / 2) : 0;
-        let parentX = this.parent != undefined ? objects[this.parent].scrolledX : 0;
+        let parentX = this.parent != undefined ? Math.floor(objects[this.parent].scrolledX / objects[this.parent].XScrollStep) * objects[this.parent].XScrollStep : 0;
 
         return (Pquadratic * this.x) - Pcentered + parentX + this.offset[0];
     }
 
     currentY() {
-        let parentY = this.parent != undefined ? objects[this.parent].scrolledY : 0;
+        let parentY = this.parent != undefined ? Math.ceil(objects[this.parent].scrolledY / objects[this.parent].YScrollStep) * objects[this.parent].YScrollStep : 0;
 
         return wggj.canvas.h * this.y + parentY + this.offset[1];
     }
@@ -838,8 +839,8 @@ class WGGJ_Text extends WGGJ_Base {
             let containerWidth = objects[this.parent].w * wggj.canvas.w;
             let containerHeight = objects[this.parent].h * wggj.canvas.h;
 
-            renderX += objects[this.parent].scrolledX;
-            renderY += objects[this.parent].scrolledY;
+            renderX += Math.floor(objects[this.parent].scrolledX / objects[this.parent].XScrollStep) * objects[this.parent].XScrollStep;
+            renderY += Math.ceil(objects[this.parent].scrolledY / objects[this.parent].YScrollStep) * objects[this.parent].YScrollStep;
 
             wggjCTX.save();
             wggjCTX.beginPath();
@@ -1030,6 +1031,8 @@ class WGGJ_Container extends WGGJ_Group {
         this.limitEffect = isValid(config.limitEffect) ? config.limitEffect : false;
         this.clickthrough = isValid(config.clickthrough) ? config.clickthrough : true;
         this.wheelable = isValid(config.wheelable) ? config.wheelable : true;
+        this.XScrollStep = isValid(config.XScrollStep) ? config.XScrollStep : 1;
+        this.YScrollStep = isValid(config.YScrollStep) ? config.YScrollStep : 1;
     }
 
     getXLimit(upperlower) {

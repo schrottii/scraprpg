@@ -240,7 +240,7 @@ indev name: v1.0.8
 - They function similarly, but working with WGGJ is more comfortable and allows for adding more new stuff
 - WGGJ v1.9 is co-developed alongside this update (symbiosis)
 - Major structural & code back-end changes
-- Most scenes are replicated 1:1 for now, but some have already received improvements, see below:
+- Most scenes have been replicated 1:1, but some have already received changes and improvements, see below:
 
 -> WGGJ: Title & Pretitle:
 - Updated copyright to 2026 and added Balnoom name
@@ -262,6 +262,7 @@ indev name: v1.0.8
 - Changed layout (less space for category buttons, cleaner design)
 - Descriptions are now to the right of their Setting, instead of having to click it first
 - Added smooth animations for category buttons
+- Added animation for Save changes button
 
 -> WGGJ: Credits:
 - The two hotkeys are now shown at the top (and fade out)
@@ -286,6 +287,11 @@ indev name: v1.0.8
 - Moved stat overview and immunities to the left
 - Combined "Total [stat] changed" into the stat overview
 - Removed the piece texts ("Head: none" etc.)
+
+-> WGGJ: Quests:
+- Changed design of Quests
+- Descriptions can now have multiple lines
+- Completed Quests are no longer hidden, but instead moved to the bottom
 
 
 
@@ -418,7 +424,7 @@ indev name: v1.0.8
 -> Internal:
 - Added resSpecifics, logging which types of files are getting loaded, and which files exactly fail to load, reporting to console every 5 seconds of loading time
 - Top left now displays width x height
-- Updated example_scene.js to include it for the new WGGJ format
+- Updated example_scene.js to include the new WGGJ format
 
 -> PC version:
 - Added scripts/node/nodemain.js, seperating it from the global main.js logic (PC version stuff)

@@ -159,7 +159,7 @@ function showItems() {
 
 scenes["equipment"] = new Scene(
     () => {
-// Init
+        // Init
         // Background
         createSquare("bg", 0, 0, 1, 1, colors.bottomcolor);
         createSquare("bg2", 0.01, 0.01, 0.98, 0.98, colors.topcolor);
@@ -255,7 +255,8 @@ scenes["equipment"] = new Scene(
         createSmartText("stats_immunities", 0.22, 0.755, "-", { align: "left", size: 20, color: "black" });
 
         // item buttons
-        createContainer("itemButtons", 0.58, 0.1, 0.42, 0.9, { YScroll: true, YScrollMod: 2, YLimit: [0.0001, 0] }, []);
+        createContainer("itemButtons", 0.58, 0.1, 0.42, 0.9, { YScroll: true, YScrollMod: 2, YLimit: [0.0001, 0], YScrollStep: 0.1 * wggj.canvas.h }, []);
+
         let howManyItems = Object.keys(items).length / 2;
         for (let j = 0; j < howManyItems; j++) {
             for (let i = 0; i < 2; i++) {
