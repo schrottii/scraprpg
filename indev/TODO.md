@@ -19,7 +19,7 @@ Inventory:
 - ~~inventory~~
 - ~~equipment~~
 - ~~itemscene~~
-- magicscene
+- ~~magicscene~~
 - ~~formation~~
 - monsterbook
 - ~~questscene~~

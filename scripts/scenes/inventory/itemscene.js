@@ -21,7 +21,7 @@ scenes["itemscene"] = new Scene(
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
 
         // extra lines
-        createSquare("line1", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor); // hori
+        //createSquare("line1", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor); // hori
         createSquare("line2", 0.2, 0.01, 0.005, 0.1, colors.bottomcolor);
         createSquare("line3", 0.4, 0.01, 0.005, 0.1, colors.bottomcolor);
         createSquare("line4", 0.6, 0.01, 0.005, 0.1, colors.bottomcolor);
@@ -40,7 +40,7 @@ scenes["itemscene"] = new Scene(
             }
             showItems();
         });
-        createText("topbtn_storyonly_txt", 0.5, 0.05, "Normal Items", { size: 32, color: "black", align: "center" });
+        createText("topbtn_storyonly_txt", 0.5, 0.065, "Normal Items", { size: 32, color: "black", align: "center" });
 
         createClickable("topbtn_changechar", 0.6, 0.01, 0.2, 0.1, (c) => {
             playSound("buttonClickSound");
@@ -51,7 +51,7 @@ scenes["itemscene"] = new Scene(
 
             objects[c + "_txt"].text = game.characters[characterSelected].name;
         });
-        createText("topbtn_changechar_txt", 0.7, 0.05, "Bleu", { size: 32, color: "black", align: "center" });
+        createText("topbtn_changechar_txt", 0.7, 0.065, game.characters[characterSelected].name, { size: 32, color: "black", align: "center" });
 
         // copied from equipment scene
         // item buttons
@@ -68,6 +68,10 @@ scenes["itemscene"] = new Scene(
                         objects["selitem_desc"].text = item.desc;
                         selectedItem = objects[c].item;
                         selectedItemID = objects[c].itemID;
+
+                        objects["selitem_use"].power = true;
+                        objects["selitem_drop"].power = true;
+                        objects["selitem_dropall"].power = true;
                     }
                 }, {
                     aText: { text: "", size: 24, align: "center", color: "black", maxW: 0.15, textBaseline: "bottom", offset: [16, 0] },
@@ -78,7 +82,7 @@ scenes["itemscene"] = new Scene(
             }
         }
 
-        objects["top_text"].text = "Items (" + Object.keys(game.inventory).length + "/" + (Object.keys(items).length - 1) + ")";
+        objects["top_text"].text = "Items (" + Object.keys(game.inventory).length + "/" + (Object.keys(items).length - 2) + ")";
 
         // selected item
         createText("selitem_name", 0.05, 0.3, "", { align: "left", size: 32, color: "black" });
@@ -98,7 +102,7 @@ scenes["itemscene"] = new Scene(
                     }
                 }
             }
-        }, { aText: { text: "Use", size: 24, color: "black" } });
+        }, { power: false, aText: { textBaseline: "alphabetic", text: "Use", size: 24, color: "black" } });
 
         createButton("selitem_drop", 0.15, 0.725, 0.1, 0.1, "button", () => {
             if (map.items == undefined) map.items = [];
@@ -106,7 +110,7 @@ scenes["itemscene"] = new Scene(
             game.stats.itemsDropped++;
             removeItem(selectedItemID, 1);
             showItems();
-        }, { aText: { text: "Drop", size: 24, color: "black" } });
+        }, { power: false, aText: { textBaseline: "alphabetic", text: "Drop", size: 24, color: "black" } });
 
         createButton("selitem_dropall", 0.15, 0.85, 0.1, 0.1, "button", () => {
             if (map.items == undefined) map.items = [];
@@ -114,7 +118,7 @@ scenes["itemscene"] = new Scene(
             game.stats.itemsDropped += game.inventory[name];
             removeItem(selectedItemID, 9999);
             showItems();
-        }, { aText: { text: "Drop All", size: 24, color: "black" } });
+        }, { power: false, aText: { textBaseline: "alphabetic", text: "Drop All", size: 24, color: "black" } });
 
 
 

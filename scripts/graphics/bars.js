@@ -8,7 +8,7 @@ function createBar(basename, x, y, w, h, colors) {
     createSquare(basename + ":loss", x + w * 0.01, y + h * 0.1, w * 0.98, h * 0.8,
         colors[3] ? colors[3] : "red", { alpha: 0 });
     createText(basename + ":text", x + w * 0.98, y + h, "",
-        { color: "white", align: "right", size: 20, textBaseline: "bottom" });
+        { color: "white", align: "right", size: wggj.canvas.h * h * 0.98, textBaseline: "bottom" });
 
     //objects[basename + ":bg"].barPCT = 1;
 }
@@ -67,7 +67,7 @@ function createBarHP(basename, x, y, w, h) {
             "rgb(20, 204, 20)", "rgb(200, 204, 200)"]);
 }
 
-function createBarMANA(basename, x, y, w, h) {
+function createBarEP(basename, x, y, w, h) {
     createBar(basename, x, y, w, h,
         ["rgb(30, 109, 30)", "rgb(51, 0, 51)",
             "rgb(205, 0, 205)", "rgb(255, 255, 255)"]);

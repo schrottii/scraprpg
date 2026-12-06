@@ -2,6 +2,7 @@
 const characters = ["bleu", "corelle", "gau", "skro", "kokitozi", "docaspen"];
 
 function getPlayer(character = 1, src = game) {
+    if (typeof(character) == "string") character = game.chars.indexOf(character) + 1;
     if (character > src.chars.length || !isValid(src.characters[src.chars[character - 1]])) character = 1;
     return src.characters[src.chars[character - 1]];
 }

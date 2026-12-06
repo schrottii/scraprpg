@@ -1342,7 +1342,7 @@ class WGGJ_Animation {
         this.keep = keep;
         this.dur = 0;
 
-        this.targetPrestate = Object.assign({}, objects[target]);
+        this.targetPrestate = JSON.parse(JSON.stringify(objects[target]));
         this.tps = this.targetPrestate;
         this.pct = 0;
         //this.sec = 0;

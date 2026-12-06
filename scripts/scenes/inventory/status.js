@@ -37,7 +37,7 @@ scenes["status"] = new Scene(
         // Bars
         // all the bars - now global :)
         createBarHP("bar_hp", 0.05, 0.495, 0.4, 0.025);
-        createBarMANA("bar_mana", 0.05, 0.535, 0.4, 0.025);
+        createBarEP("bar_ep", 0.05, 0.535, 0.4, 0.025);
         createBarEXP("bar_exp", 0.05, 0.575, 0.4, 0.025);
 
         // Buttons
@@ -100,7 +100,7 @@ scenes["status"] = new Scene(
         updateBar("bar_hp",
             getPlayer(charNR).HP / getStat(getPlayer(charNR).name, "maxHP"),
             getPlayer(charNR).HP + "/" + getStat(getPlayer(charNR).name, "maxHP"), true);
-        updateBar("bar_mana",
+        updateBar("bar_ep",
             getPlayer(charNR).EP / getStat(getPlayer(charNR).name, "maxEP"),
             getPlayer(charNR).EP + "/" + getStat(getPlayer(charNR).name, "maxEP"), true);
         updateBar("bar_exp",

@@ -80,7 +80,7 @@ scenes["inventory"] = new Scene(
 
                 // all the bars - now global :)
                 createBarHP("bar_hp" + cnr, 0.06 + (i * 0.3), 0.095 + (0.3 * j), 0.2, 0.025);
-                createBarMANA("bar_mana" + cnr, 0.06 + (i * 0.3), 0.135 + (0.3 * j), 0.2, 0.025);
+                createBarEP("bar_ep" + cnr, 0.06 + (i * 0.3), 0.135 + (0.3 * j), 0.2, 0.025);
                 createBarEXP("bar_exp" + cnr, 0.06 + (i * 0.3), 0.175 + (0.3 * j), 0.2, 0.025);
             }
         }
@@ -154,7 +154,7 @@ scenes["inventory"] = new Scene(
             updateBar("bar_hp" + i,
                 getPlayer(1 + i).HP / getStat(getPlayer(1 + i).name, "maxHP"),
                 getPlayer(1 + i).HP + "/" + getStat(getPlayer(1 + i).name, "maxHP"), true);
-            updateBar("bar_mana" + i,
+            updateBar("bar_ep" + i,
                 getPlayer(1 + i).EP / getStat(getPlayer(1 + i).name, "maxEP"),
                 getPlayer(1 + i).EP + "/" + getStat(getPlayer(1 + i).name, "maxEP"), true);
             updateBar("bar_exp" + i,

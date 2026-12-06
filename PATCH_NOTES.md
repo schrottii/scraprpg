@@ -303,6 +303,16 @@ indev name: v1.0.8
 - Selected item info is now on the left, with proper space
 - Removed mode selection, as there is now space to have them as buttons
 
+-> WGGJ: Magic:
+- Reworked UI, it is no longer a clone of the Items scene
+- It makes it much easier to see and understand the different spells and how they work
+- 10 different magic trees are on the right, 1 for misc. and 1 for every element, scrollable
+- Since every element has 3 different sizes with 4 different targes, this makes it easy to overview them
+- Opacity is low if nobody has this spell, medium if a different character has it, completely visible if it's the current character
+- Clicking a spell shows the info on the left, and it can be used if not battle-only
+- Added animation when clicking a spell
+- Character EP are shown in the bottom left
+
 
 
 ### PUBLIC
