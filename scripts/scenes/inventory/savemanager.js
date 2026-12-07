@@ -1,5 +1,6 @@
 function blinkButton(who, condition) {
     addAnimator(function (t) {
+        if (objects[who] == undefined) return false;
         objects[who].image = t % 600 > 300 ? "buttondark" : "button";
 
         if (condition()) {
@@ -56,13 +57,13 @@ function saveButtonFunction(a) {
     if (mode == "load") {
         if (localStorage["SRPG" + a] == "null") return false; // don't load if it's empty xd
 
-        let changedSave = saveNR != a;
         saveNR = a; // loads the save
         loadGame(a);
-        if (changedSave) game.stats.opened++;
+
+        if (saveNR != a) game.stats.opened++;
 
         fadeOut(1000 / 3, true, (id = this.id) => {
-            setScene(scenes.game());
+            loadScene("overworld");
         });
     }
 
@@ -248,6 +249,8 @@ scenes["savemanager"] = new Scene(
                 "saveTexts_" + a + "_saveNR", "saveTexts_" + a + "_chapter",
                 "saveTexts_" + a + "_char0name", "saveTexts_" + a + "_char1name",
                 "saveTexts_" + a + "_char0lvl", "saveTexts_" + a + "_char1lvl",
+                "saveTexts_" + a + "_char10name", "saveTexts_" + a + "_char11name",
+                "saveTexts_" + a + "_char10lvl", "saveTexts_" + a + "_char11lvl",
                 "saveTexts_" + a + "_time",
                 "saveTexts_" + a + "_wrenches", "saveTexts_" + a + "_bricks",
                 "saveImage_" + a
@@ -289,8 +292,8 @@ scenes["savemanager"] = new Scene(
 
                 objects["saveTexts_" + a + "_time"].text = thisSave.stats != undefined ? getTime(thisSave.stats.playTime, 60, 3600) : "-";
 
-                objects["saveTexts_" + a + "_wrenches"].text = formatNumber(thisSave.wrenches) + "  i{currency}";
-                objects["saveTexts_" + a + "_bricks"].text = formatNumber(thisSave.bricks) + "  i{currency}";
+                objects["saveTexts_" + a + "_wrenches"].text = "i{currency}   " + formatNumber(thisSave.wrenches);
+                objects["saveTexts_" + a + "_bricks"].text = "i{currency}   " + formatNumber(thisSave.bricks);
 
                 objects["saveImage_" + a].image = "saveimage" + thisSave.pfp;
                 objects["saveSel_" + a].power = saveNR == a ? true : false;

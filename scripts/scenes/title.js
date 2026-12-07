@@ -83,12 +83,12 @@ scenes["title"] = new Scene(
         }
 
         function loadOptions() {
-            fadeOverlay.clickthrough = true;
+            //fadeOverlay.clickthrough = true;
             addAnimator(function (t) {
                 for (let a = 0; a < 3; a++) {
                     id = a;
                     objects["saveButtons" + a].offset[1] = (-60 + 130 * (a - id)) + (-160 + 130 * id) * (Math.max(1 - t / 600, 0) ** 2);
-                    objects["saveImages" + a].offset[1] = (-60 + 130 * (a - id)) + (-160 + 130 * id) * (Math.max(1 - t / 600, 0) ** 2);
+                    objects["saveImage" + a].offset[1] = (-60 + 130 * (a - id)) + (-160 + 130 * id) * (Math.max(1 - t / 600, 0) ** 2);
 
                     // Bricks and Wrenches
                     objects["saveTexts" + a + "wrenches"].offset[1] = (-60 + 130 * (a - id)) + (-160 + 130 * id) * (Math.max(1 - t / 600, 0) ** 2);
@@ -104,11 +104,11 @@ scenes["title"] = new Scene(
         };
 
         function hideOptions() {
-            fadeOverlay.clickthrough = true;
+            //fadeOverlay.clickthrough = true;
             addAnimator(function (t) {
                 for (let a = 0; a < 3; a++) {
                     objects["saveButtons" + a].offset[1] = -60 + (-160 + 130 * a) * (Math.max(t / 600, 0) ** 2);
-                    objects["saveImages" + a].offset[1] = -60 + (-160 + 130 * a) * (Math.max(t / 600, 0) ** 2);
+                    objects["saveImage" + a].offset[1] = -60 + (-160 + 130 * a) * (Math.max(t / 600, 0) ** 2);
 
                     // Bricks and Wrenches
                     objects["saveTexts" + a + "wrenches"].offset[1] = (-164 + 130 * a) * (Math.max(t / 600, 0) ** 2);
@@ -129,6 +129,9 @@ scenes["title"] = new Scene(
             })
         };
 
+        createImage("wrench", -10, 0, 0, 0, "wrench", { offset: [0, 16] });
+        createImage("brick", -10, 0, 0, 0, "brick", { offset: [0, 16] });
+
         // save buttons
         for (let a = 0; a < 3; a++) {
             createButton("saveButtons" + a, 1.2, 0.4, 0.6, 0, "button", () => {
@@ -144,11 +147,13 @@ scenes["title"] = new Scene(
                     mode = 69;
                 }
                 else if (mode == 1) {
+                    // delete
                     saveNR = a;
                     localStorage["SRPG" + saveNR] = "null";
                     mode = 0;
+                    loadScene("title");
                 }
-            }, { offset: [0, -220 + 130 * a], sizeOffset: [0, 120], aText: { alpha: 0, size: 40, text: "" } });
+            }, { offset: [0, -220 + 130 * a], sizeOffset: [0, 120], aText: { alpha: 0, textBaseline: "alphabetic", size: 40, text: "" } });
 
             createText("saveTexts" + a + "nr", 1.2, 0.4, "Save " + (a + 1), { align: "left", size: 40, color: "black", offset: [72, -164 + 130 * a] });
             objects["saveTexts" + a + "nr"].defanch = 0.2;
@@ -169,9 +174,6 @@ scenes["title"] = new Scene(
 
             createText("saveTexts" + a + "playtime", 1.2, 0.41, "24:31:02", { align: "right", size: 32, color: "black", offset: [120, -120 + 130 * a] });
             objects["saveTexts" + a + "playtime"].defanch = 0.7;
-
-            createImage("wrench", -10, 0, 0, 0, "wrench");
-            createImage("brick", -10, 0, 0, 0, "brick");
 
             createSmartText("saveTexts" + a + "wrenches", 1.2, 0.41, "0", { align: "left", size: 32, color: "black", offset: [40, -150 + 130 * a], images: { currency: "wrench" } });
             createSmartText("saveTexts" + a + "bricks", 1.2, 0.41, "0", { align: "left", size: 32, color: "black", offset: [40, -116 + 130 * a], images: { currency: "brick" } });
@@ -210,29 +212,26 @@ scenes["title"] = new Scene(
             playSound("buttonClickSound");
             if (mode == 1) {
                 mode = 0;
-                for (i = 0; i < 3; i++) {
-                    objects["saveButtons" + i].fillTop = colors.buttontop;
-                    objects["saveButtons" + i].fillBottom = colors.buttonbottom;
+                for (let i = 0; i < 3; i++) {
+                    objects["saveButtons" + i].image = "button";
                 }
             }
             else if (mode == 0) {
                 mode = 1;
                 addAnimator(function (t) {
                     if (mode != 1) {
-                        for (i = 0; i < 3; i++) {
-                            objects["saveButtons" + i].fillTop = colors.buttontop;
-                            objects["saveButtons" + i].fillBottom = colors.buttonbottom;
+                        for (let i = 0; i < 3; i++) {
+                            objects["saveButtons" + i].image = "button";
                         }
                         return true;
                     }
-                    for (i = 0; i < 3; i++) {
-                        objects["saveButtons" + i].fillTop = t % 800 > 400 ? "red" : colors.buttontop;
-                        objects["saveButtons" + i].fillBottom = t % 800 > 400 ? "darkred" : colors.buttonbottom;
+                    for (let i = 0; i < 3; i++) {
+                        objects["saveButtons" + i].image = t % 800 > 400 ? "buttondark" : "button";
                     }
                     return false;
                 });
             }
-        }, { offset: [0, 170], sizeOffset: [260, 100], aText: { text: "Delete", size: 24 } })
+        }, { offset: [0, 170], sizeOffset: [260, 100], aText: { textBaseline: "alphabetic", text: "Delete", size: 24 } })
 
         createButton("optionButton", -0.4, 0.6, 0.0, 0.0, "button", () => {
             playSound("buttonClickSound");
@@ -245,7 +244,7 @@ scenes["title"] = new Scene(
                 mode = 2;
                 loadOptions();
             }
-        }, { offset: [120, 170], sizeOffset: [260, 100], aText: { text: "Settings", size: 24 } });
+        }, { offset: [120, 170], sizeOffset: [260, 100], aText: { textBaseline: "alphabetic", text: "Settings", size: 24 } });
 
         createSquare("fadeOverlay", 0, 0, 1, 1, "#000000", { alpha: 0 });
         objects["fadeOverlay"].alpha = 0;
@@ -362,12 +361,10 @@ scenes["title"] = new Scene(
 
         // update texts
         if (mode == 0) {
-            objects["deleteButton"].text = "Delete";
-            objects["optionButton"].text = "Settings";
+            objects["deleteButton:text"].text = "Delete";
         }
         if (mode == 1) {
-            objects["deleteButton"].text = "SELECT . . ."
-            objects["optionButton"].text = "Settings";
+            objects["deleteButton:text"].text = "SELECT . . ."
         }
 
         if (previousScene == "settings" && hiddn == false) {

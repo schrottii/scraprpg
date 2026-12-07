@@ -40,16 +40,22 @@ scenes["status"] = new Scene(
         createBarEP("bar_ep", 0.05, 0.535, 0.4, 0.025);
         createBarEXP("bar_exp", 0.05, 0.575, 0.4, 0.025);
 
+        for (let i = 0; i < 3; i++) {
+            createText("bartext" + i, 0.455, 0.509 + 0.04 * i, ["HP", "EP", "EXP"][i], {
+                size: 20, color: "black", align: "left"
+            });
+        }
+
         // Buttons
         createButton("btn_useItem", 0.05, 0.625, 0.4, 0.1, "button", () => {
-            globalSelectedCharacter = characterSelected;
-            setScene(scenes.itemscene());
+            loadScene("itemscene");
         }, { aText: { textBaseline: "bottom", text: "Use Item", size: 32, color: "black" } });
+        createButtonHover("btn_useItem");
 
         createButton("btn_viewMagic", 0.05, 0.75, 0.4, 0.1, "button", () => {
-            globalSelectedCharacter = characterSelected;
-            setScene(scenes.magicscene());
+            loadScene("magicscene");
         }, { aText: { textBaseline: "bottom",text: "View Magic", size: 32, color: "black" } });
+        createButtonHover("btn_viewMagic");
 
         // Equipment
         createText("equipment_header", 0.5, 0.46, "Equipment:", { align: "left", size: 32, color: "black" });
