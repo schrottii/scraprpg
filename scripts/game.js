@@ -515,8 +515,10 @@ function startFight(type = "default", enemies = "default") {
     if (type == "nogameover") playMusic("bgm/boss");
     else playMusic("bgm/fight");
 
-    game.stats.fights++;
-    setScene(scenes.fight());
+    //game.stats.fights++;
+    //setScene(scenes.fight());
+    canMove = true;
+    objects["areaTeleportFade"].alpha = 0;
 }
 
 function showItemPopup(itemName, amount = 1, found = true) {
@@ -872,7 +874,7 @@ function checkEnemyCollision(i) {
         stopMusic();
         let previouszoom = zoom;
         setTimeout((enemyID) => {
-            createImageAnimation(images.tokenattack, 10, 6, 4000, 1350, 50);
+            createImageAnimation("tokenattack", 10, 6, 4000, 1350, 50);
             addAnimator(function (t) {
                 zoom = 1 + (t / 500);
                 if (t > 1799 && t < 2500) {

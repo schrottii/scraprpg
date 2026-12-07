@@ -4,8 +4,6 @@ scenes["pretitle"] = new Scene(
     () => {
         // Init
         createSquare("BG", 0, 0, 1, 1, "#000000");
-        createImage("imageAnimation", 0, 0, 1, 1, "tttanimation", { alpha: 0 });
-        objects["imageAnimation"].snip = [3200, 9000, 800, 450];
 
         /*
         pre-wggj:
@@ -125,6 +123,9 @@ scenes["pretitle"] = new Scene(
         }, 3250 + 2250 + 2000);
 
         playMusic("bgm/intro");
+        createClickable("startIntroSong", 0, 0, 1, 1, () => {
+            playMusic("bgm/intro");
+        });
     },
     (tick) => {
         // Loop

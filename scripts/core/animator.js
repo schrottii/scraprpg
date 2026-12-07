@@ -195,6 +195,11 @@ function createImageAnimation(image, columns, rows, sizex, sizey, speed = 100) {
         sizey: sizey
     };
 
+    if (objects["imageAnimation"] == undefined) {
+        createImage("imageAnimation", 0, 0, 1, 1, image, { alpha: 0 });
+        objects["imageAnimation"].snip = [3200, 9000, 800, 450];
+    }
+
     objects["imageAnimation"].alpha = 1;
     objects["imageAnimation"].image = image;
 
