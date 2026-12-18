@@ -91,6 +91,7 @@ v1.8:
 - square, image: onHoverEnd, onDragEnd
 - mouseevents.onHover, mouseevents.onDrag
 - container XScrollStep, YScrollStep
+- Fixed autoLinebreak breaking too much when using \n
 */
 
 
@@ -882,6 +883,7 @@ class WGGJ_SmartText extends WGGJ_Text {
         let lineHeight;
 
         for (let sT = 0; sT < splitText.length; sT++) {
+            charsUsed = 0;
             splitLine = splitText[sT];
             lineHeight = renderY + sT * this.getScaling();
 

@@ -319,6 +319,7 @@ indev name: v1.0.8
 - Added button to open items scene and pick an item to sell from there
 - Yes/no buttons now disappear when clicking Buy or Sell
 - Renamed Exit button to Leave
+- Added open and close animations for items, their background, and buttons
 
 
 

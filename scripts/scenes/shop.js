@@ -1,4 +1,5 @@
 var shopDialogueProgress = 0;
+var shopDialogueStack = "";
 var shop;
 var shopMode = "";
 //var shopItemFromItemScene;
@@ -25,7 +26,14 @@ function shop_continueTalking(txt = "") {
     if (txt == "") txt = shop.dialogue[shopDialogueProgress];
     if (typeof (txt) == "object") txt = txt[0];
 
-    objects["shoptalk_text"].text = txt;
+    if (shopDialogueProgress == 0) shopDialogueStack = ""; // reset on repeat/loop
+    shopDialogueStack += txt + "\n"; // add new line to the stack
+    if (shopDialogueStack.split("\n").length > 6) {
+        // clear stack if it gets too long
+        shopDialogueStack = txt + "\n";
+    }
+
+    objects["shoptalk_text"].text = shopDialogueStack;
     objects["shoptalk_text"].power = true;
 
     // buttons
@@ -61,14 +69,15 @@ function shop_continueTalking(txt = "") {
     shopDialogueProgress += 1;
 }
 
-function shop_textButton(t, a) {
+function shop_textButton(text, clpchange) {
     playSound("buttonClickSound");
+    //console.log(shop.clp, text, clpchange);
 
-    if (!isNaN(a)) shop.clp += a;
+    if (!isNaN(clpchange)) shop.clp += clpchange;
     if (shop.clp < 0) shop.clp = 0;
     shop.clvUp();
 
-    shop_continueTalking(t);
+    shop_continueTalking(text);
 }
 
 function shop_clickItemButton(btn) {
@@ -216,10 +225,25 @@ function shop_renderItems(mode) {
 }
 
 function shop_hideItems() {
-    groups["shopItems"].set("power", false);
+    let wasAlreadyOpen = objects["iteminfo_close"].alpha >= 0.8 && objects["iteminfo_close"].power == true ? true : false;
+    //groups["shopItems"].set("power", false);
 
-    objects["bottombg2"].y = 0.5;
-    objects["bottombg2"].h = 0.48;
+    // animation to shrink background
+    if (wasAlreadyOpen) {
+        createAnimation("itemBackground_close", "bottombg2", (t, d, a) => {
+            t.y = 0.1 + (0.4 * a.pct);
+            t.h = 0.88 - (0.4 * a.pct);
+            objects["bottombg1b"].y = 0.098 + (0.42 * a.pct);
+            objects["bottombg1b"].h = 0.88 - (0.42 * a.pct);
+        }, 1, true);
+        //objects["bottombg2"].y = 0.5;
+        //objects["bottombg2"].h = 0.48;
+
+        createAnimation("shopItems_close", "bottombg2", (t, d, a) => {
+            groups["shopItems"].set("alpha", 1 - (a.pct * 2));
+            if (a.pct > 0.5) groups["shopItems"].set("power", false);
+        }, 1.2, true);
+    }
 
     /*
     for (bg in itemsBackground) {
@@ -238,15 +262,35 @@ function shop_hideItems() {
 }
 
 function shop_showItems() {
+    let wasAlreadyOpen = objects["iteminfo_close"].alpha >= 0.8 && objects["iteminfo_close"].power == true ? true : false;
+
     groups["shopItems"].set("power", false);
     groups["shopItems"].set("power", true, (o) => o.i == undefined || objects["item_" + o.i + "_button"].offer != "" || objects["item_" + o.i + "_button"].sellID != 0);
     
     for (let i = 0; i < 8; i++) {
         if (objects["item_" + i + "_img"].image == "gear") objects["item_" + i + "_img"].power = false;
     }
+    objects["iteminfo_select"].power = false;
 
-    objects["bottombg2"].y = 0.5 - 0.4;
-    objects["bottombg2"].h = 0.48 + 0.4;
+    // extend background, animation
+    if (!wasAlreadyOpen) {
+        killAnimation("itemBackground_close");
+        killAnimation("shopItems_close");
+
+        createAnimation("itemBackground_open", "bottombg2", (t, d, a) => {
+            t.y = 0.5 - (0.4 * a.pct);
+            t.h = 0.48 + (0.4 * a.pct);
+            objects["bottombg1b"].y = 0.5 - (0.42 * a.pct);
+            objects["bottombg1b"].h = 0.48 + (0.42 * a.pct);
+        }, 1, true);
+        //objects["bottombg2"].y = 0.5 - 0.4;
+        //objects["bottombg2"].h = 0.48 + 0.4;
+
+        createAnimation("shopItems_open", "bottombg2", (t, d, a) => {
+            if (a.pct < 0.1) groups["shopItems"].set("alpha", 0);
+            if (a.pct >= 0.5) groups["shopItems"].set("alpha", (a.pct - 0.5) * 3);
+        }, 1.5, true);
+    }
 
     //objects["shoptalk_text"].power = false;
     groups["shoptalk"].set("power", false);
@@ -303,6 +347,7 @@ scenes["shop"] = new Scene(
 
         // Bottom BG
         createSquare("bottombg1", 0, 0.48, 1, 0.52, colors.buttontop);
+        createSquare("bottombg1b", 0, 0.48, 0.65, 0.52, colors.buttontop); // also expanded
         createSquare("bottombg2", 0.02, 0.5, 0.61, 0.48, colors.buttonbottom); // gets expanded for items
         createSquare("bottombg3", 0.63, 0.48, 0.03, 0.52, colors.buttontop);
         createSquare("bottombg4", 0.66, 0.5, 0.32, 0.48, colors.buttonbottom);
@@ -312,7 +357,6 @@ scenes["shop"] = new Scene(
             playSound("buttonClickSound");
             shop_renderItems("buy");
             shop_showItems();
-            objects["iteminfo_select"].power = false;
         }, {
             aText: { textBaseline: "bottom", text: "Buy", size: 32, color: "black" }
         });
@@ -321,6 +365,7 @@ scenes["shop"] = new Scene(
             playSound("buttonClickSound");
             shop_renderItems("sell");
             shop_showItems();
+            objects["iteminfo_select"].power = true;
         }, {
             aText: { textBaseline: "bottom", text: "Sell", size: 32, color: "black" }
         });
@@ -340,6 +385,11 @@ scenes["shop"] = new Scene(
         }, {
             aText: { textBaseline: "bottom", text: "Leave", size: 32, color: "black" }
         });
+
+        createButtonHover("btn_buy");
+        createButtonHover("btn_sell");
+        createButtonHover("btn_talk");
+        createButtonHover("btn_leave");
 
         // shop type, pawn, wrench display
         createText("shopTypeText", 0.82, 0.5, "", {
@@ -381,15 +431,19 @@ scenes["shop"] = new Scene(
             align: "left", size: 20, color: "white", power: false
         });
 
-        createButton("iteminfo_close", 0.575, 0.1, 0.055, 0.05, "button", () => {
+        createButton("iteminfo_close", 0.58, 0.08, 0.07, 0.05, "button", () => {
             shop_hideItems();
         }, { power: false, aText: { text: "X", size: 32, color: "black" } });
+        createButtonHover("iteminfo_close");
 
         createButton("iteminfo_select", 0.43, 0.9, 0.2, 0.08, "button", () => {
             loadScene("itemscene");
         }, { power: false, aText: { text: "Select from inventory", size: 32, color: "black" } });
+        createButtonHover("iteminfo_select");
 
-        createGroup("shopItems", ["iteminfo_amount", "iteminfo_items", "iteminfo_costs", "iteminfo_close", "iteminfo_select"]);
+        createGroup("shopItems", ["iteminfo_amount", "iteminfo_items", "iteminfo_costs", "iteminfo_close", "iteminfo_select",
+            "iteminfo_close:text", "iteminfo_select:text"
+        ]);
 
         for (let i = 0; i < 8; i++) {
             createImage("item_" + i + "_img", 0.14, 0.205 + (0.1 * i), 0, 0, "gear", {
@@ -397,7 +451,7 @@ scenes["shop"] = new Scene(
             });
 
             createText("item_" + i + "_amount", 0.12, 0.205 + (0.1 * i), "0", {
-                align: "right", size: 24, color: "yellow", power: false
+                align: "right", size: 24, color: "white", power: false
             });
 
             createText("item_" + i + "_costs", 0.52, 0.205 + (0.1 * i), "0", {
@@ -420,6 +474,7 @@ scenes["shop"] = new Scene(
             groups["shopItems"].addChild("item_" + i + "_amount");
             groups["shopItems"].addChild("item_" + i + "_costs");
             groups["shopItems"].addChild("item_" + i + "_button");
+            groups["shopItems"].addChild("item_" + i + "_button:text");
         }
 
         // text
@@ -427,13 +482,15 @@ scenes["shop"] = new Scene(
             align: "left", size: 32, color: "black", autoLinebreak: 60
         });
 
-        createButton("shoptalk_btn1", 0.1, 0.85, 0.15, 0.075, "button", () => {
-            shop_textButton(this.t, this.a);
+        createButton("shoptalk_btn1", 0.1, 0.85, 0.15, 0.075, "button", (c) => {
+            shop_textButton(objects[c].t, objects[c].a);
         }, { power: false, offset: [0, 0], aText: { text: "...", size: 24, color: "black" } });
+        createButtonHover("shoptalk_btn1");
 
-        createButton("shoptalk_btn2", 0.35, 0.85, 0.15, 0.075, "button", () => {
-            shop_textButton(this.t, this.a);
+        createButton("shoptalk_btn2", 0.35, 0.85, 0.15, 0.075, "button", (c) => {
+            shop_textButton(objects[c].t, objects[c].a);
         }, { power: false, offset: [0, 0], aText: { text: "...", size: 24, color: "black" } });
+        createButtonHover("shoptalk_btn2");
 
         objects["shoptalk_btn1"].t = 0;
         objects["shoptalk_btn1"].a = 0;
