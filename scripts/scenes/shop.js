@@ -1,14 +1,469 @@
 var shopDialogueProgress = 0;
 var shop;
+var shopMode = "";
+//var shopItemFromItemScene;
 
+// Shop logic
 function openShop(whichone) {
     shopDialogueProgress = 0;
     shop = shops[whichone];
     shop.loadShop();
-    setScene(scenes.shop());
+    loadScene("shop");
 }
 
-scenes.shop = () => {
+function shop_continueTalking(txt = "") {
+    if (shop.dialogue.length == 0) return false;
+
+    shop_hideItems();
+
+    // loop
+    if (shopDialogueProgress >= shop.dialogue.length) {
+        shopDialogueProgress = 0;
+    }
+
+    // render text
+    if (txt == "") txt = shop.dialogue[shopDialogueProgress];
+    if (typeof (txt) == "object") txt = txt[0];
+
+    objects["shoptalk_text"].text = txt;
+    objects["shoptalk_text"].power = true;
+
+    // buttons
+    let bc = shop.dialogue[shopDialogueProgress];
+    if (typeof (bc) == "object") {
+        // button 1
+        objects["shoptalk_btn1"].power = true;
+        objects["shoptalk_btn1:text"].text = bc[1];
+        objects["shoptalk_btn1"].a = bc[2].clp;
+        objects["shoptalk_btn1"].t = bc[2].text;
+
+        // button 2
+        if (bc[3] != undefined) {
+            objects["shoptalk_btn2"].power = true;
+            objects["shoptalk_btn2:text"].text = bc[3];
+            objects["shoptalk_btn2"].a = bc[4].clp;
+            objects["shoptalk_btn2"].t = bc[4].text;
+        }
+        else {
+            objects["shoptalk_btn2"].power = false;
+        }
+
+        // main talk button disabled
+        objects["btn_talk"].power = false;
+    }
+    else {
+        objects["shoptalk_btn1"].power = false;
+        objects["shoptalk_btn2"].power = false;
+        objects["btn_talk"].power = true;
+    }
+
+    // and at the very end, turn the page
+    shopDialogueProgress += 1;
+}
+
+function shop_textButton(t, a) {
+    playSound("buttonClickSound");
+
+    if (!isNaN(a)) shop.clp += a;
+    if (shop.clp < 0) shop.clp = 0;
+    shop.clvUp();
+
+    shop_continueTalking(t);
+}
+
+function shop_clickItemButton(btn) {
+    if (shopMode == "buy") {
+        if (btn.fillTop == "lightgray" || btn.offer == "") {
+            playSound("no");
+        }
+        else {
+            let item = items[btn.offer]();
+            shop_setButtons();
+
+            let clvreq = shop.offers[btn.i].clv == undefined ? true : shop.clv >= shop.offers[btn.i].clv;
+
+            //console.log(game.wrenches, shop.getPrice(btn.i), btn.amount, clvreq, game.inventory[btn.offer], item.max);
+            if (game.wrenches >= shop.getPrice(btn.i) && btn.amount > 0 && clvreq && game.inventory[btn.offer] < item.max) {
+                addWrenches(shop.getPrice(btn.i) * -1);
+                addItem(btn.offer, 1);
+                game.stats.itemsBought++;
+
+                shop.increaseCLP(btn.offer);
+                btn.amount -= 1;
+                shop.offers[btn.i].amount -= 1;
+                if (btn.amount < 1) {
+                    shop.offers[btn.i].oos = true; // out of stock
+                    btn.offer = "";
+                }
+            }
+            
+            shop_renderItems("buy");
+        }
+    }
+    if (shopMode == "sell") {
+        let item = Object.keys(game.inventory)[btn.sellID];
+        if (item == undefined) item = btn.sellID;
+        if (shop.limitedBuy != false && items[item]().type != shop.limitedBuy && shop.pawnShop != true) {
+            playSound("no");
+            return false;
+        }
+
+        addWrenches(shop.getSellPrice(item));
+        game.stats.itemsSold++;
+
+        shop.increaseCLP(item);
+        removeItem(item, 1);
+        //shop_setButtons();
+
+        // the sold item goes into the purchasable items, you can buy it back
+        let de = -1;
+
+        for (let o in shop.offers) {
+            if (shop.offers[o].item == item) de = o;
+        }
+        if (de != -1) {
+            if (shop.offers[de].amount == undefined || isNaN(shop.offers[de].amount)) shop.offers[de].amount = 0;
+            if (shop.offers[de].clv == undefined || isNaN(shop.offers[de].clv)) shop.offers[de].clv = 1;
+            shop.offers[de].amount += 1;
+            shop.offers[de].clv = Math.max(shop.offers[de].clv, shop.clv);
+        }
+        else {
+            // does not exist yet
+            shop.offers.push({ item: item, amount: 1, clv: shop.clv });
+        }
+
+        shop_setButtons();
+        shop_renderItems("sell");
+
+    }
+}
+
+function shop_renderItems(mode) {
+    shopMode = mode;
+
+    if (mode == "buy") {
+        // Customer is buying
+        let clvreq, btn;
+
+        for (let i = 0; i < 8; i++) {
+            btn = objects["item_" + i + "_button"];
+            btn.sellID = 0;
+
+            if (shop.offers[i] == undefined) {
+                btn.offer = "";
+                continue;
+            }
+
+            clvreq = shop.offers[i].clv == undefined || isNaN(shop.offers[i].clv) ? true : shop.clv >= shop.offers[i].clv;
+
+            if (!clvreq) {
+                // Customer level not high enough
+                objects["item_" + i + "_img"].image = "gear";
+                objects["item_" + i + "_button:text"].text = "Locked (LVL " + shop.clv + "/" + shop.offers[i].clv + ")";
+                btn.image = "buttondark";
+                shop_showItems(i);
+            }
+            else if (btn.offer != "") {
+                objects["item_" + i + "_img"].image = "items/" + items[btn.offer]().source;
+                // v how many of it YOU have, not the shop
+                objects["item_" + i + "_amount"].text = game.inventory[btn.offer] != undefined ? game.inventory[btn.offer] + "/" + items[btn.offer]().max : "0";
+                objects["item_" + i + "_costs"].text = shop.getPrice(i) + "W";
+
+                if (btn.amount < 1000) {
+                    objects["item_" + i + "_button:text"].text = items[btn.offer]().name + " x" + btn.amount;
+                }
+                else {
+                    objects["item_" + i + "_button:text"].text = items[btn.offer]().name;
+                }
+
+                if (game.wrenches < items[btn.offer]().cost || game.inventory[btn.offer] >= items[btn.offer]().max) {
+                    btn.image = "buttondark";
+                }
+                else btn.image = "button";
+
+                shop_showItems(i);
+            }
+        }
+    }
+    if (mode == "sell") {
+        // Customer is selling their shi
+        let item, am;
+        let iback = 0; // skip story items
+
+        for (let i = 0; i < 8; i++) {
+            item = Object.keys(game.inventory)[i + iback];
+            am = game.inventory[item];
+
+            if (item != undefined) {
+                if (items[item]().story || (shop.limitedBuy != false && items[item]().type != shop.limitedBuy)) {
+                    iback += 1;
+                    i -= 1;
+                    continue;
+                }
+
+                objects["item_" + i + "_img"].image = "items/" + items[item]().source;
+                objects["item_" + i + "_amount"].text = am;
+                objects["item_" + i + "_costs"].text = shop.getSellPrice(item) + "W";
+
+                objects["item_" + i + "_button:text"].text = items[item]().name + " x" + am;
+                objects["item_" + i + "_button"].sellID = i + iback;
+                objects["item_" + i + "_button"].image = "button";
+
+                shop_showItems(i);
+            }
+        }
+    }
+}
+
+function shop_hideItems() {
+    groups["shopItems"].set("power", false);
+
+    objects["bottombg2"].y = 0.5;
+    objects["bottombg2"].h = 0.48;
+
+    /*
+    for (bg in itemsBackground) {
+        itemsBackground[bg].alpha = 0;
+    }
+    for (i in itemsButtons) {
+        itemsButtons[i].alpha = 0;
+        itemsImages[i].alpha = 0;
+        itemsOwnAmount[i].alpha = 0;
+        itemsCosts[i].alpha = 0;
+
+        itemsButtons[i].fillTop = "lightgray";
+        itemsButtons[i].fillBottom = "darkgray";
+    }
+    */
+}
+
+function shop_showItems() {
+    groups["shopItems"].set("power", false);
+    groups["shopItems"].set("power", true, (o) => o.i == undefined || objects["item_" + o.i + "_button"].offer != "" || objects["item_" + o.i + "_button"].sellID != 0);
+    
+    for (let i = 0; i < 8; i++) {
+        if (objects["item_" + i + "_img"].image == "gear") objects["item_" + i + "_img"].power = false;
+    }
+
+    objects["bottombg2"].y = 0.5 - 0.4;
+    objects["bottombg2"].h = 0.48 + 0.4;
+
+    //objects["shoptalk_text"].power = false;
+    groups["shoptalk"].set("power", false);
+    objects["btn_talk"].power = true;
+
+    /*
+    itemsButtons[i].fillTop = colors.buttontop;
+    itemsButtons[i].fillBottom = colors.buttonbottom;
+    itemsButtons[i].pressedTop = colors.buttontoppressed;
+    itemsButtons[i].pressedBottom = colors.buttonbottompressed;
+
+    if (itemsImages[i].source != "gear") itemsImages[i].alpha = 1;
+    else itemsImages[i].alpha = 0;
+
+    itemsButtons[i].alpha = 1;
+    itemsOwnAmount[i].alpha = 1;
+    itemsCosts[i].alpha = 1;
+    */
+}
+
+function shop_setButtons() {
+    for (let i in shop.offers) {
+        if (objects["item_" + i + "_button"] != undefined && !shop.offers[i].oos) {
+            objects["item_" + i + "_button"].offer = shop.offers[i].item;
+            if (shop.offers[i].amount != undefined) {
+                objects["item_" + i + "_button"].amount = shop.offers[i].amount;
+            }
+        }
+    }
+}
+
+function shop_reenterFromItemScene() {
+    shop_renderItems("sell");
+    shop_showItems();
+}
+
+
+
+scenes["shop"] = new Scene(
+    () => {
+        // Init
+
+        // Top BG / images
+        createImage("shopbg", 0, 0, 1, 0.48, "shopbg");
+        createImage("shopkeeper", 0.5, 0.25,0, 0, "bleu", {
+            snip: [0, 0, 32, 32], sizeOffset: [128, 128], offset: [-64, 0]
+        });
+        objects["shopkeeper"].aniTime = 0;
+        createImage("shoptable", 0, 0, 1, 0.48, "shoptable");
+
+        createText("clvText", 0.5, 0.45, "0", {
+            align: "center", size: 32, color: "white"
+        });
+
+        // Bottom BG
+        createSquare("bottombg1", 0, 0.48, 1, 0.52, colors.buttontop);
+        createSquare("bottombg2", 0.02, 0.5, 0.61, 0.48, colors.buttonbottom); // gets expanded for items
+        createSquare("bottombg3", 0.63, 0.48, 0.03, 0.52, colors.buttontop);
+        createSquare("bottombg4", 0.66, 0.5, 0.32, 0.48, colors.buttonbottom);
+
+        // Action buttons
+        createButton("btn_buy", 0.66, 0.525, 0.32, 0.075, "button", () => {
+            playSound("buttonClickSound");
+            shop_renderItems("buy");
+            shop_showItems();
+            objects["iteminfo_select"].power = false;
+        }, {
+            aText: { textBaseline: "bottom", text: "Buy", size: 32, color: "black" }
+        });
+
+        createButton("btn_sell", 0.66, 0.625, 0.32, 0.075, "button", () => {
+            playSound("buttonClickSound");
+            shop_renderItems("sell");
+            shop_showItems();
+        }, {
+            aText: { textBaseline: "bottom", text: "Sell", size: 32, color: "black" }
+        });
+
+        createButton("btn_talk", 0.66, 0.725, 0.32, 0.075, "button", () => {
+            playSound("buttonClickSound");
+            shop_continueTalking();
+        }, {
+            aText: { textBaseline: "bottom", text: "Talk", size: 32, color: "black" }
+        });
+
+        createButton("btn_leave", 0.66, 0.825, 0.32, 0.075, "button", () => {
+            playSound("buttonClickSound");
+            shop.saveShop();
+            saveGame();
+            fadeOut(1000 / 3, true, () => loadScene("overworld"));
+        }, {
+            aText: { textBaseline: "bottom", text: "Leave", size: 32, color: "black" }
+        });
+
+        // shop type, pawn, wrench display
+        createText("shopTypeText", 0.82, 0.5, "", {
+            align: "center", size: 32, color: "white"
+        });
+
+        createImage("shopPawn", 0.645, 0.48, 0, 0, "pawn", {
+            offset: [-16, 16], power: false
+        });
+
+        createImage("wrench", -10, 0, 0, 0, "wrench", { offset: [0, 16] });
+        createSmartText("wrenchDisplay", 0.82, 0.925, "0", {
+            align: "center", size: 32, color: "black", images: { "wrench": "wrench" }
+        });
+
+        if (shop.limitedBuy != false/* && typeText.text == ""*/) {
+            objects["shopTypeText"].text = {
+                none: "(Doesn't buy your stuff)",
+                flower: "Flowers",
+                potion: "Potions",
+                armor: "Clothes",
+                electronic: "5 Watt devices"
+            }[shop.limitedBuy];
+        }
+
+        if (shop.pawnShop == true) {
+            objects["shopPawn"].power = true;
+            objects["btn_buy"].power = false;
+        }
+
+        // items
+        createText("iteminfo_amount", 0.08, 0.15, "You own:", {
+            align: "left", size: 20, color: "white", power: false
+        });
+        createText("iteminfo_items", 0.22, 0.15, "Items:", {
+            align: "left", size: 20, color: "white", power: false
+        });
+        createText("iteminfo_costs", 0.52, 0.15, "Costs:", {
+            align: "left", size: 20, color: "white", power: false
+        });
+
+        createButton("iteminfo_close", 0.575, 0.1, 0.055, 0.05, "button", () => {
+            shop_hideItems();
+        }, { power: false, aText: { text: "X", size: 32, color: "black" } });
+
+        createButton("iteminfo_select", 0.43, 0.9, 0.2, 0.08, "button", () => {
+            loadScene("itemscene");
+        }, { power: false, aText: { text: "Select from inventory", size: 32, color: "black" } });
+
+        createGroup("shopItems", ["iteminfo_amount", "iteminfo_items", "iteminfo_costs", "iteminfo_close", "iteminfo_select"]);
+
+        for (let i = 0; i < 8; i++) {
+            createImage("item_" + i + "_img", 0.14, 0.205 + (0.1 * i), 0, 0, "gear", {
+                sizeOffset: [64, 64], offset: [0, -32], power: false
+            });
+
+            createText("item_" + i + "_amount", 0.12, 0.205 + (0.1 * i), "0", {
+                align: "right", size: 24, color: "yellow", power: false
+            });
+
+            createText("item_" + i + "_costs", 0.52, 0.205 + (0.1 * i), "0", {
+                align: "left", size: 24, color: "yellow", power: false
+            });
+
+            createButton("item_" + i + "_button", 0.205, 0.165 + (0.1 * i), 0.3, 0.08, "button", (c) => {
+                shop_clickItemButton(objects[c]);
+            }, { power: false, aText: { text: " ", size: 32, color: "black" } });
+            objects["item_" + i + "_button"].offer = "";
+            objects["item_" + i + "_button"].amount = 255;
+            objects["item_" + i + "_button"].sellID = 0;
+
+            objects["item_" + i + "_img"].i = i;
+            objects["item_" + i + "_amount"].i = i;
+            objects["item_" + i + "_costs"].i = i;
+            objects["item_" + i + "_button"].i = i;
+
+            groups["shopItems"].addChild("item_" + i + "_img");
+            groups["shopItems"].addChild("item_" + i + "_amount");
+            groups["shopItems"].addChild("item_" + i + "_costs");
+            groups["shopItems"].addChild("item_" + i + "_button");
+        }
+
+        // text
+        createSmartText("shoptalk_text", 0.05, 0.55, "", {
+            align: "left", size: 32, color: "black", autoLinebreak: 60
+        });
+
+        createButton("shoptalk_btn1", 0.1, 0.85, 0.15, 0.075, "button", () => {
+            shop_textButton(this.t, this.a);
+        }, { power: false, offset: [0, 0], aText: { text: "...", size: 24, color: "black" } });
+
+        createButton("shoptalk_btn2", 0.35, 0.85, 0.15, 0.075, "button", () => {
+            shop_textButton(this.t, this.a);
+        }, { power: false, offset: [0, 0], aText: { text: "...", size: 24, color: "black" } });
+
+        objects["shoptalk_btn1"].t = 0;
+        objects["shoptalk_btn1"].a = 0;
+        objects["shoptalk_btn2"].t = 0;
+        objects["shoptalk_btn2"].a = 0;
+
+        createGroup("shoptalk", ["shoptalk_text", "shoptalk_btn1", "shoptalk_btn2"]);
+
+        // start
+        shop_setButtons();
+        fadeIn(1000 / 3, true);
+
+        if (wggj.canvas.previousScene == "itemscene") {
+            shop_reenterFromItemScene();
+        }
+    },
+    (tick) => {
+        // Loop
+        objects["wrenchDisplay"].text = formatNumber(game.wrenches) + "i{wrench}";
+
+        objects["shopkeeper"].aniTime += tick;
+        objects["shopkeeper"].snip[0] = 32 * (Math.floor(objects["shopkeeper"].aniTime / 0.5) % 2);
+
+        objects["clvText"].text = "Customer Level: " + shop.clv + " (" + shop.clp + "/" + (shop.clv * 100) + ")";
+    }
+);
+
+
+
+scenes.shop_OLD = () => {
     let bottomRects = [];
     let navigationButtons = [];
     let shopTextControls = [];

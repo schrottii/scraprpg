@@ -324,6 +324,7 @@ function spawnMapEnemy(enemyToSpawn) {
 function startDialogue(cd, testing = false) {
     if (inDialogue) return false;
     if (typeof (cd) == "string") cd = map.dialogues[cd];
+    if (cd == undefined) return false;
 
     inDialogue = true;
     currentDialogue = cd.lines;

@@ -5,7 +5,7 @@ Important:
 - ~~overworld~~ (https://discord.com/channels/906961455352528906/906962468809621515/1518685835086790760)
 - ~~mapmaker~~ hell yeah and how done it is :D
 - fight (bear wit me)
-- shop
+- ~~shop~~
 
 Map Maker:
 - ~~tile picker 2.0~~

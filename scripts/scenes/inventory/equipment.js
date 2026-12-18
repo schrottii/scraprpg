@@ -98,10 +98,12 @@ function updateCharacterPreview() {
 function showItems() {
     let filteredItems = [];
     for (let i in Object.keys(game.inventory)){
+        // skip / "leave out" conditions
         if (wggj.canvas.currentScene == "equipment" && items[Object.keys(game.inventory)[i]]().type != "armor") continue;
-        if (wggj.canvas.currentScene == "equipment" &&selectedPiece != "" && items[Object.keys(game.inventory)[i]]().piece != selectedPiece) continue;
+        if (wggj.canvas.currentScene == "equipment" && selectedPiece != "" && items[Object.keys(game.inventory)[i]]().piece != selectedPiece) continue;
         if (wggj.canvas.currentScene == "itemscene" && items[Object.keys(game.inventory)[i]]().type == "armor") continue;
         if (wggj.canvas.currentScene == "itemscene" && items[Object.keys(game.inventory)[i]]().story != storyonly) continue;
+        if (wggj.canvas.previousScene == "shop" && items[Object.keys(game.inventory)[i]]().type != shop.limitedBuy) continue;
         filteredItems.push(Object.keys(game.inventory)[i]);
     }
 

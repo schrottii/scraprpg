@@ -313,6 +313,13 @@ indev name: v1.0.8
 - Added animation when clicking a spell
 - Character EP are shown in the bottom left
 
+-> WGGJ: Shop:
+- Changed item background design and made it wider
+- Added texts explaining the item numbers (i.e. amount owned, item name, costs)
+- Added button to open items scene and pick an item to sell from there
+- Yes/no buttons now disappear when clicking Buy or Sell
+- Renamed Exit button to Leave
+
 
 
 ### PUBLIC

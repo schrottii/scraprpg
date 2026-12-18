@@ -15,7 +15,7 @@ scenes["itemscene"] = new Scene(
             { size: 32, color: "black", align: "center" });
         createButton("top_leave_btn", 0.89, 0.01, 0.1, 0.1, "button", () => {
             playSound("buttonClickSound");
-            fadeOut(1000 / 3, true, () => loadScene("inventory"));
+            fadeOut(1000 / 3, true, () => loadScene(wggj.canvas.previousScene));
         }, { aText: { textBaseline: "alphabetic", text: "X", size: 48, color: "black" } });
         createButtonHover("top_leave_btn");
         createSquare("top_rect", 0.01, 0.1, 0.98, 0.01, colors.bottomcolor);
@@ -61,7 +61,7 @@ scenes["itemscene"] = new Scene(
         for (let j = 0; j < howManyItems; j++) {
             for (let i = 0; i < 3; i++) {
                 createButton("item" + i + "." + j, 0.4 + (0.2 * i), 0.11 + (0.1 * j), 0.19, 0.1, "button", (c) => {
-                    console.log(objects[c].item);
+                    //console.log(objects[c].item);
                     if (objects[c].item) {
                         let item = objects[c].item();
                         objects["selitem_name"].text = item.name;
@@ -69,9 +69,7 @@ scenes["itemscene"] = new Scene(
                         selectedItem = objects[c].item;
                         selectedItemID = objects[c].itemID;
 
-                        objects["selitem_use"].power = true;
-                        objects["selitem_drop"].power = true;
-                        objects["selitem_dropall"].power = true;
+                        groups["selitem_btns"].set("power", true);
                     }
                 }, {
                     aText: { text: "", size: 24, align: "center", color: "black", maxW: 0.15, textBaseline: "bottom", offset: [16, 0] },
@@ -88,7 +86,7 @@ scenes["itemscene"] = new Scene(
         createText("selitem_name", 0.05, 0.3, "", { align: "left", size: 32, color: "black" });
         createText("selitem_desc", 0.05, 0.4, "", { align: "left", size: 24, color: "black", maxW: 0.28 });
 
-        createButton("selitem_use", 0.15, 0.6, 0.1, 0.1, "button", () => {
+        createButton("selitem_use", 0.15, 0.55, 0.1, 0.1, "button", () => {
             if (selectedItem() != undefined) {
                 if (selectedItem().story != true && selectedItem().type != "armor" && selectedItem().battleonly != true) {
                     if (game.inventory[selectedItemID] > 0) {
@@ -104,7 +102,7 @@ scenes["itemscene"] = new Scene(
             }
         }, { power: false, aText: { textBaseline: "alphabetic", text: "Use", size: 24, color: "black" } });
 
-        createButton("selitem_drop", 0.15, 0.725, 0.1, 0.1, "button", () => {
+        createButton("selitem_drop", 0.15, 0.675, 0.1, 0.1, "button", () => {
             if (map.items == undefined) map.items = [];
             map.items.push([game.position[0], game.position[1], selectedItemID, 1, true]);
             game.stats.itemsDropped++;
@@ -112,13 +110,15 @@ scenes["itemscene"] = new Scene(
             showItems();
         }, { power: false, aText: { textBaseline: "alphabetic", text: "Drop", size: 24, color: "black" } });
 
-        createButton("selitem_dropall", 0.15, 0.85, 0.1, 0.1, "button", () => {
+        createButton("selitem_dropall", 0.15, 0.8, 0.1, 0.1, "button", () => {
             if (map.items == undefined) map.items = [];
             map.items.push([game.position[0], game.position[1], selectedItemID, game.inventory[selectedItemID], true]);
             game.stats.itemsDropped += game.inventory[name];
             removeItem(selectedItemID, 9999);
             showItems();
         }, { power: false, aText: { textBaseline: "alphabetic", text: "Drop All", size: 24, color: "black" } });
+
+        createGroup("selitem_btns", ["selitem_use", "selitem_drop", "selitem_dropall"]);
 
 
 
@@ -127,6 +127,27 @@ scenes["itemscene"] = new Scene(
 
         removeNotification("item");
         fadeIn(1000 / 3, true);
+
+        if (wggj.canvas.previousScene == "shop") {
+            createButton("selitem_sell", 0.15, 0.925, 0.1, 0.1, "button", () => {
+                //shopItemFromItemScene = selectedItemID;
+                shopMode = "sell";
+                let i = 0;
+                let inv = Object.keys(game.inventory);
+                for (let i = 0; i < inv.length; i++) {
+                    if (inv[i] == selectedItemID) break;
+                }
+
+                loadScene("shop");
+                
+                shop_clickItemButton({
+                    i: i,
+                    sellID: selectedItemID
+                });
+            }, { power: false, aText: { textBaseline: "alphabetic", text: "Sell", size: 24, color: "black" } });
+
+            groups["selitem_btns"].addChild("selitem_sell");
+        }
     },
     (tick) => {
         // Loop
